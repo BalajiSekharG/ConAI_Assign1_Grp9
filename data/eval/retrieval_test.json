@@ -1,0 +1,19 @@
+{"_comment": "Labelled problem descriptions -> expected troubleshooting guide entry.",
+ "examples": [
+  {"query": "my webcam is not detected", "device": "desktop", "prefer": ["camera"], "expected": "TG-01"},
+  {"query": "black screen instead of my face", "device": "ios", "prefer": [], "expected": "TG-02"},
+  {"query": "app cannot use the camera", "device": "android", "prefer": ["camera"], "expected": "TG-03"},
+  {"query": "the doctor cannot hear me", "device": "desktop", "prefer": ["microphone"], "expected": "TG-04"},
+  {"query": "mic does not work on my iphone", "device": "ios", "prefer": ["microphone"], "expected": "TG-05"},
+  {"query": "microphone not picking up my voice", "device": "android", "prefer": ["microphone"], "expected": "TG-06"},
+  {"query": "i cannot hear the test tone", "device": "android", "prefer": [], "expected": "TG-07"},
+  {"query": "there is a whistling feedback noise", "device": "desktop", "prefer": [], "expected": "TG-08"},
+  {"query": "video keeps buffering and freezing", "device": "ios", "prefer": [], "expected": "TG-09"},
+  {"query": "it says unsupported browser", "device": "desktop", "prefer": [], "expected": "TG-10"},
+  {"query": "my old phone is not compatible with the app", "device": "android", "prefer": ["app"], "expected": "TG-11"},
+  {"query": "my visit link has expired", "device": "desktop", "prefer": [], "expected": "TG-12"},
+  {"query": "the doctor has not joined yet, still waiting", "device": "ios", "prefer": [], "expected": "TG-13"},
+  {"query": "the app keeps closing by itself", "device": "android", "prefer": ["app"], "expected": "TG-14"},
+  {"query": "agree button is greyed out on the consent form", "device": "desktop", "prefer": ["consent"], "expected": "TG-15"},
+  {"query": "my picture looks grainy and dark", "device": "desktop", "prefer": [], "expected": "TG-16"}
+ ]}

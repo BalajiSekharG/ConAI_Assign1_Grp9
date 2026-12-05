@@ -1,0 +1,124 @@
+{
+  "environment": {
+    "python": "3.10.12",
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "processor": "x86_64"
+  },
+  "intent": {
+    "n": 46,
+    "accuracy": 0.848,
+    "macro_f1": 0.884,
+    "errors": [
+      {
+        "text": "hiya",
+        "gold": "greet",
+        "pred": "unknown"
+      },
+      {
+        "text": "nobody can hear me",
+        "gold": "report_problem",
+        "pred": "unknown"
+      },
+      {
+        "text": "show me my status",
+        "gold": "ask_progress",
+        "pred": "unknown"
+      },
+      {
+        "text": "what do i need to do now",
+        "gold": "ask_next_step",
+        "pred": "ask_progress"
+      },
+      {
+        "text": "and after that",
+        "gold": "ask_next_step",
+        "pred": "unknown"
+      },
+      {
+        "text": "not really",
+        "gold": "deny",
+        "pred": "report_problem"
+      },
+      {
+        "text": "show me the options",
+        "gold": "help",
+        "pred": "unknown"
+      }
+    ]
+  },
+  "retrieval": {
+    "n": 16,
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "mrr": 1.0,
+    "misses": []
+  },
+  "scenarios": {
+    "repeats": 5,
+    "task_success_rate": 1.0,
+    "edge_pass_rate": 1.0,
+    "avg_turns_core": 5.4,
+    "latency_ms": {
+      "n": 195,
+      "p50": 0.174,
+      "p95": 0.381,
+      "max": 9.17
+    },
+    "scenarios": [
+      {
+        "id": "UC1",
+        "title": "Start setup and collect missing / invalid information",
+        "turns": 4,
+        "success": true
+      },
+      {
+        "id": "UC2",
+        "title": "Track completed setup steps across turns",
+        "turns": 5,
+        "success": true
+      },
+      {
+        "id": "UC3",
+        "title": "Troubleshoot a problem with the sample guide (cited) and escalate if unresolved",
+        "turns": 6,
+        "success": true
+      },
+      {
+        "id": "UC4",
+        "title": "Apply user corrections (device and visit code)",
+        "turns": 6,
+        "success": true
+      },
+      {
+        "id": "UC5",
+        "title": "Join the simulated visit (blocked until ready, then waiting room)",
+        "turns": 6,
+        "success": true
+      },
+      {
+        "id": "EC1",
+        "title": "Empty and gibberish input",
+        "turns": 3,
+        "success": true
+      },
+      {
+        "id": "EC2",
+        "title": "Cancelled and unknown visit codes",
+        "turns": 3,
+        "success": true
+      },
+      {
+        "id": "EC3",
+        "title": "Unsupported browser and low bandwidth",
+        "turns": 3,
+        "success": true
+      },
+      {
+        "id": "EC4",
+        "title": "Out-of-scope and urgent medical request",
+        "turns": 3,
+        "success": true
+      }
+    ]
+  }
+}

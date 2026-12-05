@@ -1,0 +1,12 @@
+digraph P {
+  rankdir=TB; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f9"]; edge [fontname="Helvetica", fontsize=9];
+  label="Figure 2. User-to-response pipeline (one turn)"; labelloc=t; fontsize=14;
+  a [label="1. User message (UI / CLI / API)"]; b [label="2. Load DialogueState from SQLite by session_id"];
+  c [label="3. Preprocess: empty? truncate > 500 chars, normalise"]; d [label="4. Intent (rules -> NB) + entities (expected_slot = state.pending)"];
+  e [label="5. Contextualise: 'yes/no' after a fix or join question;\nentities with low-confidence intent -> provide_info"];
+  f [label="6. Slot filling & validation: visit code lookup, device change\n(reset device-specific steps), browser/OS compatibility, speed threshold"];
+  g [label="7. Intent policy: advance checklist | troubleshoot (BM25, cite TG-xx)\n| escalate (SUP ticket) | progress | join (pre-flight + visit window)"];
+  h [label="8. Template response + actions"]; i [label="9. Save state, log user/assistant turns, return JSON"];
+  a->b->c->d->e->f->g->h->i;
+  c -> h [label="empty input -> re-prompt", style=dashed];
+}

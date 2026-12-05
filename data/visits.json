@@ -1,0 +1,10 @@
+{
+  "_comment": "Synthetic visit schedule. start_offset_minutes is relative to the moment the service starts (or to a fixed anchor in tests). No real patients or providers.",
+  "visits": [
+    {"code": "TH-4821", "patient_alias": "Patient A", "provider": "Dr. Asha Rao (synthetic)", "department": "General Medicine", "start_offset_minutes": 10, "status": "scheduled"},
+    {"code": "TH-7742", "patient_alias": "Patient B", "provider": "Mr. Leo Tan (synthetic)", "department": "Physiotherapy", "start_offset_minutes": 5, "status": "scheduled"},
+    {"code": "TH-5530", "patient_alias": "Patient C", "provider": "Dr. Mei Lim (synthetic)", "department": "Dermatology", "start_offset_minutes": 240, "status": "scheduled"},
+    {"code": "TH-3307", "patient_alias": "Patient D", "provider": "Dr. Omar Siddiq (synthetic)", "department": "Cardiology", "start_offset_minutes": -120, "status": "scheduled"},
+    {"code": "TH-6194", "patient_alias": "Patient E", "provider": "Dr. Priya Nair (synthetic)", "department": "Endocrinology", "start_offset_minutes": 60, "status": "cancelled"}
+  ]
+}

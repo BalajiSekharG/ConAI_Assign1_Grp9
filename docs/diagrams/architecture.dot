@@ -1,0 +1,14 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f9"]; edge [fontname="Helvetica", fontsize=9];
+  label="Figure 1. High-level architecture - Telehealth Setup Assistant (Phase I)"; labelloc=t; fontsize=14;
+  user [label="Patient / caregiver", shape=oval, fillcolor="#ffffff"];
+  subgraph cluster_if { label="Interface layer (Member 4)"; style="dashed"; ui [label="Web chat UI\n(static/index.html)"]; cli [label="CLI\n(interface/cli.py)"]; api [label="FastAPI REST API\n(interface/api.py)\n/sessions /chat"]; svc [label="AssistantService\n(load state -> handle -> save)"]; }
+  subgraph cluster_nlu { label="NLU (Member 1)"; style="dashed"; pre [label="Preprocessor\nnormalise, contractions,\ntokenise, stem, synonyms"]; intent [label="Hybrid intent classifier\nregex rules + Naive Bayes\n(unknown if conf < 0.40)"]; ent [label="Entity extractor\nvisit code, device, browser,\nOS ver, speed, steps, negation"]; }
+  subgraph cluster_dm { label="Dialogue management (Member 2)"; style="dashed"; dm [label="Dialogue manager\ncontextualise -> slot filling\n-> validation/corrections -> policy", fillcolor="#dbe9fb"]; st [label="Dialogue state\nslots, completed steps,\npending question, issue,\ncorrections, escalations"]; nlg [label="Template NLG\n(responses.py)"]; }
+  subgraph cluster_kb { label="Knowledge & retrieval (Member 3)"; style="dashed"; chk [label="Setup checklist\n(setup_steps.json)"]; ret [label="BM25 retriever + device filter\n+ step boost\n(troubleshooting_guide.json)"]; }
+  subgraph cluster_be { label="Mock backend & persistence (Member 4)"; style="dashed"; vs [label="Mock visit service\n(visits.json, join window)"]; pf [label="Pre-flight device check"]; db [label="SQLite store\nsessions + turns", shape=cylinder]; }
+  user -> ui; user -> cli; ui -> api [label="HTTP JSON"]; api -> svc; cli -> svc;
+  svc -> dm [label="text + state"]; dm -> pre; pre -> intent; pre -> ent; intent -> dm [label="intent, conf"]; ent -> dm [label="entities"];
+  dm -> st [dir=both]; dm -> chk; dm -> ret [label="problem query"]; dm -> vs [label="lookup / join"]; dm -> pf; dm -> nlg; nlg -> svc [label="reply"];
+  svc -> db [label="save state,\nlog turns", dir=both];
+}

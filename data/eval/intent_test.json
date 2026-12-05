@@ -1,0 +1,18 @@
+{"_comment": "Held-out utterances (not in training data) for intent evaluation.",
+ "examples": [
+  ["hiya", "greet"], ["hello, good morning", "greet"], ["hey assistant", "greet"],
+  ["i want to get set up for my video consult", "start_setup"], ["please help me prepare for tomorrow's online visit", "start_setup"], ["can you get my phone ready for the telehealth call", "start_setup"],
+  ["i have downloaded the app", "report_step_done"], ["camera access is now enabled", "report_step_done"], ["i finished the device test", "report_step_done"], ["the consent is signed", "report_step_done"], ["mic permission granted", "report_step_done"],
+  ["my webcam shows a black screen", "report_problem"], ["nobody can hear me", "report_problem"], ["the video keeps lagging", "report_problem"], ["the app crashed again", "report_problem"], ["i cannot install the application", "report_problem"], ["sound is not coming through", "report_problem"],
+  ["which steps are still open", "ask_progress"], ["how much is left", "ask_progress"], ["show me my status", "ask_progress"],
+  ["what do i need to do now", "ask_next_step"], ["what is next", "ask_next_step"], ["and after that", "ask_next_step"],
+  ["actually i have an android tablet", "correction"], ["sorry wrong code, it is th 5530", "correction"], ["i meant safari", "correction"],
+  ["let me join the appointment", "join_visit"], ["put me through to my doctor", "join_visit"], ["i'm ready, connect me", "join_visit"],
+  ["yes it works now", "affirm"], ["yup", "affirm"], ["that worked", "affirm"],
+  ["no it still fails", "deny"], ["not really", "deny"], ["nope still broken", "deny"],
+  ["what can you help with", "help"], ["show me the options", "help"],
+  ["should i take ibuprofen before the visit", "out_of_scope"], ["what's my diagnosis", "out_of_scope"], ["how much will this cost me", "out_of_scope"],
+  ["reset everything", "restart"], ["let's begin again", "restart"],
+  ["bye for now", "goodbye"], ["see you later", "goodbye"],
+  ["thank you very much", "thanks"], ["thanks for the help", "thanks"]
+ ]}

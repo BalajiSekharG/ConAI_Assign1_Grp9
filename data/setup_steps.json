@@ -1,0 +1,92 @@
+{
+  "version": "2026.11-synthetic",
+  "app_name": "CareConnect Telehealth (fictional)",
+  "device_types": {
+    "desktop": {"label": "Laptop / desktop (web browser)"},
+    "ios": {"label": "iPhone / iPad (iOS app)"},
+    "android": {"label": "Android phone / tablet (Android app)"}
+  },
+  "steps": [
+    {
+      "id": "visit_code",
+      "title": "Confirm your visit code",
+      "required": true,
+      "device_specific": false,
+      "auto": true,
+      "instructions": {
+        "default": "Your visit code is on your appointment confirmation (format TH-1234). I will check it against the visit schedule."
+      }
+    },
+    {
+      "id": "network",
+      "title": "Check your internet connection",
+      "required": true,
+      "device_specific": false,
+      "instructions": {
+        "default": "Run a speed test (for example in your browser) and tell me the result. You need at least 1.5 Mbps upload and download. Wi-Fi close to the router or a wired connection works best."
+      }
+    },
+    {
+      "id": "app",
+      "title": "Install the app or open a supported browser",
+      "required": true,
+      "device_specific": true,
+      "instructions": {
+        "desktop": "Use a supported browser: Chrome 110+, Edge 110+, Firefox 115+ or Safari 16+. Internet Explorer is not supported. No installation is needed.",
+        "ios": "Install 'CareConnect Telehealth' from the App Store (requires iOS 15 or later) and sign in with the visit code.",
+        "android": "Install 'CareConnect Telehealth' from Google Play (requires Android 10 or later) and sign in with the visit code."
+      }
+    },
+    {
+      "id": "camera",
+      "title": "Allow camera access",
+      "required": true,
+      "device_specific": true,
+      "instructions": {
+        "desktop": "When the browser asks, click 'Allow' for the camera. If you blocked it earlier, click the camera icon in the address bar and choose 'Always allow'.",
+        "ios": "Open Settings > CareConnect and switch Camera on.",
+        "android": "Open Settings > Apps > CareConnect > Permissions > Camera and choose 'Allow only while using the app'."
+      }
+    },
+    {
+      "id": "microphone",
+      "title": "Allow microphone access",
+      "required": true,
+      "device_specific": true,
+      "instructions": {
+        "desktop": "When the browser asks, click 'Allow' for the microphone. Check that the correct input device is selected in the browser's site settings.",
+        "ios": "Open Settings > CareConnect and switch Microphone on.",
+        "android": "Open Settings > Apps > CareConnect > Permissions > Microphone and choose 'Allow only while using the app'."
+      }
+    },
+    {
+      "id": "av_test",
+      "title": "Run the audio/video test",
+      "required": true,
+      "device_specific": true,
+      "instructions": {
+        "desktop": "Open the 'Test my device' page from the visit link. You should see yourself and the sound bar should move when you speak.",
+        "ios": "In the app tap 'Test my device'. You should see yourself and hear the test tone.",
+        "android": "In the app tap 'Test my device'. You should see yourself and hear the test tone."
+      }
+    },
+    {
+      "id": "consent",
+      "title": "Accept the telehealth consent form",
+      "required": true,
+      "device_specific": false,
+      "instructions": {
+        "default": "Read the (sample) telehealth consent form shown before the visit and tick 'I agree'. This is a simulated form; no real data is collected."
+      }
+    },
+    {
+      "id": "location",
+      "title": "Find a quiet, private, well-lit place",
+      "required": false,
+      "device_specific": false,
+      "instructions": {
+        "default": "Sit in a quiet, private room with light in front of you (not behind). Headphones help with privacy and echo."
+      }
+    }
+  ]
+}
