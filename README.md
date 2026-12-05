@@ -6,6 +6,15 @@ Course: Conversational AI (AIMLCZG521), Assignment 1 - Phase I, Appendix A proje
 
 > All data is synthetic. "CareConnect Telehealth", the visits, providers and the troubleshooting guide are fictional. The assistant gives no medical advice and performs no real actions.
 
+## Team - Group 9
+
+| Member | BITS ID | Module |
+|---|---|---|
+| Balaji Sekhar G | 2025AB05110 | NLU (`nlu/`) |
+| Suresh Babu V | 2025AB05129 | Dialogue management (`dialogue/`) |
+| Duggina Mohitha | 2025AB05269 | Knowledge & retrieval (`knowledge/`) |
+| P Ramesh Yadav | 2025AA05964 | Services, storage, interfaces, QA (`services/`, `storage/`, `interface/`) |
+
 ## What it does
 
 | Capability | How |
@@ -26,12 +35,12 @@ Course: Conversational AI (AIMLCZG521), Assignment 1 - Phase I, Appendix A proje
 
 ```
 telehealth_assistant/
-  nlu/          preprocess.py, intent_classifier.py (rules + Naive Bayes), entities.py      (Member 1)
-  dialogue/     state.py, manager.py (policy), responses.py (NLG templates)                 (Member 2)
-  knowledge/    checklist.py, retriever.py (BM25)                                            (Member 3)
-  services/     visit_service.py (mock schedule/join), device_check.py (pre-flight)          (Member 4)
-  storage/      session_store.py (SQLite sessions + turn log)                                (Member 4)
-  interface/    api.py (FastAPI), cli.py, service.py, static/index.html (web UI)             (Member 4)
+  nlu/          preprocess.py, intent_classifier.py (rules + Naive Bayes), entities.py      (Balaji Sekhar G)
+  dialogue/     state.py, manager.py (policy), responses.py (NLG templates)                 (Suresh Babu V)
+  knowledge/    checklist.py, retriever.py (BM25)                                            (Duggina Mohitha)
+  services/     visit_service.py (mock schedule/join), device_check.py (pre-flight)          (P Ramesh Yadav)
+  storage/      session_store.py (SQLite sessions + turn log)                                (P Ramesh Yadav)
+  interface/    api.py (FastAPI), cli.py, service.py, static/index.html (web UI)             (P Ramesh Yadav)
   evaluation/   scenarios.py (5 core + 4 edge scripted scenarios)
 data/           synthetic JSON: setup_steps, visits, troubleshooting_guide, intents, eval/
 scripts/        run_scenarios.py (writes docs/transcripts), evaluate.py (writes docs/evaluation_results.json)
