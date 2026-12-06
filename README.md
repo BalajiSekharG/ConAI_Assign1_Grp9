@@ -44,7 +44,8 @@ telehealth_assistant/
   evaluation/   scenarios.py (5 core + 4 edge scripted scenarios)
 data/           synthetic JSON: setup_steps, visits, troubleshooting_guide, intents, eval/
 scripts/        run_scenarios.py (writes docs/transcripts), evaluate.py (writes docs/evaluation_results.json)
-tests/          pytest suite (64 tests)
+streamlit_app.py  Streamlit chat UI (same AssistantService)                                  (P Ramesh Yadav)
+tests/          pytest suite (65 tests)
 docs/           report (MD/PDF), diagrams, screenshots, transcripts, evaluation results
 ```
 
@@ -69,6 +70,9 @@ python -m uvicorn telehealth_assistant.interface.api:app --host 127.0.0.1 --port
 
 # Command-line chat (add --debug to show intent/entities/state per turn)
 python -m telehealth_assistant --debug
+
+# Streamlit UI  ->  http://localhost:8501
+streamlit run streamlit_app.py
 ```
 
 Try: `Hi, I need to get ready for my video visit` -> `TH-4821` -> `I'm on my laptop with Chrome` -> `18 mbps` -> `my camera is not working` -> `yes` -> `what is left?` -> ... -> `join my visit`.
@@ -94,7 +98,7 @@ curl -s -X POST localhost:8000/chat -H "Content-Type: application/json" -d '{"se
 ## Test and evaluate
 
 ```bash
-python -m pytest                 # 64 tests: NLU, retrieval, services, 5 use cases, edge cases, API
+python -m pytest                 # 65 tests: NLU, retrieval, services, 5 use cases, edge cases, API, Streamlit UI
 python scripts/run_scenarios.py  # regenerates docs/transcripts/UC1-UC5, EC1-EC4
 python scripts/evaluate.py       # intent acc/F1, retrieval Hit@k/MRR, task success, latency
 ```
@@ -121,4 +125,5 @@ Phase I results (Python 3.10.12, Linux x86_64, CPU only): intent accuracy 0.848 
 
 ## Phase I tag
 
+Repository: https://github.com/BalajiSekharG/ConAI_Assign1_Grp9  
 After pushing to GitHub: `git tag assignment-1 && git push origin assignment-1`.

@@ -1,0 +1,607 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Telehealth Setup Assistant - Demo Video Script</title><style>
+body{font-family:'DejaVu Sans',Arial,sans-serif;font-size:10.5pt;line-height:1.45;max-width:980px;margin:auto;color:#111}
+h1{font-size:24pt;color:#0b4f9c}h2{font-size:15pt;color:#0b4f9c;border-bottom:2px solid #0b4f9c;padding-bottom:3px;margin-top:26px}
+h3{font-size:12pt;color:#1d3d63}h4{font-size:11pt;color:#1d3d63;margin-top:18px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:9pt}th,td{border:1px solid #9aa9b9;padding:4px 6px;vertical-align:top;text-align:left}
+th{background:#e3ecf7}code{font-family:'DejaVu Sans Mono',monospace;font-size:8.8pt;background:#f2f4f7;padding:0 2px}
+pre{background:#f2f4f7;padding:8px;font-size:8.5pt;white-space:pre-wrap}img{max-width:100%;border:1px solid #ccd;margin-top:6px}
+em{color:#333}.cover{text-align:center;padding-top:60px}.cover table{width:90%;margin:20px auto}
+.pagebreak{page-break-after:always}.transcript{font-size:9pt;border-left:3px solid #0b4f9c;padding-left:10px;margin:8px 0}
+sub{color:#666;font-size:7.5pt}hr{border:0;border-top:1px solid #ccd}
+@page{size:A4;margin:16mm 14mm}
+</style></head><body><div class="cover">
+<h1>Demo Video Script and Module Theory</h1>
+<h2>Telehealth Setup Assistant - Phase I (Group 9)</h2>
+<p>Conversational AI (S1-26_AIMLCZG521) - Assignment 1</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Member</th>
+<th>BITS ID</th>
+<th>Module presented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Balaji Sekhar G</td>
+<td>2025AB05110</td>
+<td>Introduction + NLU (preprocessing, intent classification, entity extraction)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Suresh Babu V</td>
+<td>2025AB05129</td>
+<td>Dialogue state tracking, policy, corrections, response generation</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Duggina Mohitha</td>
+<td>2025AB05269</td>
+<td>Knowledge base, checklist, BM25 troubleshooting retrieval, escalation</td>
+</tr>
+<tr>
+<td>4</td>
+<td>P Ramesh Yadav</td>
+<td>2025AA05964</td>
+<td>Mock services, persistence, API / web UI / CLI, testing &amp; evaluation + conclusion</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>0. Video plan (target 17-18 minutes, limit 12-20)</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Segment</th>
+<th>Presenter</th>
+<th>On screen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00 - 1:30</td>
+<td>Introduction: problem, users, scope, architecture</td>
+<td>Balaji</td>
+<td>Report cover, Figure 1 architecture diagram</td>
+</tr>
+<tr>
+<td>1:30 - 5:00</td>
+<td>Module 1 - NLU</td>
+<td>Balaji</td>
+<td>Code <code>nlu/</code>, CLI with <code>--debug</code>, evaluation output</td>
+</tr>
+<tr>
+<td>5:00 - 9:00</td>
+<td>Module 2 - Dialogue management</td>
+<td>Suresh</td>
+<td>Figure 3 state machine, web UI (UC1, UC2, UC4), <code>GET /sessions/{id}</code></td>
+</tr>
+<tr>
+<td>9:00 - 12:30</td>
+<td>Module 3 - Knowledge &amp; retrieval</td>
+<td>Mohitha</td>
+<td>Guide JSON, retriever code, web UI (UC3, EC3)</td>
+</tr>
+<tr>
+<td>12:30 - 16:30</td>
+<td>Module 4 - Backend, interfaces, testing</td>
+<td>Ramesh</td>
+<td>Web UI (UC5, edge cases), Swagger <code>/docs</code>, pytest, evaluation</td>
+</tr>
+<tr>
+<td>16:30 - 17:30</td>
+<td>Results, limitations, Phase II, AI disclosure</td>
+<td>Ramesh</td>
+<td>Report sections 8-11</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recording rules from the brief</strong></p>
+<ul>
+<li>Each member turns the camera on (or shows face/ID) and says <strong>name + BITS ID</strong> before their part.</li>
+<li>Each member demonstrates <strong>their own module</strong> and explains <strong>their own code</strong>.</li>
+<li>Do not show any secrets. Everything in the project is synthetic, so the screen is safe to show.</li>
+<li>Upload to Microsoft Stream and put the link in the report (cover page and section 13).</li>
+</ul>
+<p><strong>Setup before recording (one laptop is enough)</strong></p>
+<pre><code class="language-bash">pip install -r requirements.txt
+python -m uvicorn telehealth_assistant.interface.api:app --port 8000   # terminal 1
+# browser: http://127.0.0.1:8000  (web UI)   and   http://127.0.0.1:8000/docs  (API)
+python -m telehealth_assistant --debug                                   # terminal 2 (CLI)
+</code></pre>
+<p>Restart the server just before recording so visit codes TH-4821 / TH-7742 are inside the join window (they start 10 / 5 minutes after server start; joining is allowed from 15 minutes before to 30 minutes after the start). If more than ~35 minutes pass, restart the server.</p>
+<div class="pagebreak"></div>
+
+<h2>1. Introduction (Balaji Sekhar G, ~1.5 min)</h2>
+<h3>What to say</h3>
+<blockquote>
+<p>"Hello, I am Balaji Sekhar G, BITS ID 2025AB05110, and this is Group 9. Our Phase I project is the <strong>Telehealth Setup Assistant</strong>, project number 9 in Appendix A.</p>
+<p>Patients often miss the start of a video consultation because of technical problems - the camera is blocked by a permission, the microphone is not selected, the browser is outdated, or the internet is slow. Our assistant is a <strong>task-oriented conversational AI</strong>: it has one clear goal - get the user's device ready and get them into the (simulated) waiting room.</p>
+<p>It does four things: it <strong>tracks which setup steps are completed across turns</strong>, it <strong>asks for missing information</strong> such as the visit code and device, it <strong>troubleshoots problems using a sample troubleshooting guide and cites the source</strong>, and it produces an <strong>actionable outcome</strong> - joining a simulated visit, or raising a simulated support ticket.</p>
+<p>All data is synthetic: the app 'CareConnect', the doctors and the visit codes are fictional, and the assistant never gives medical advice.</p>
+<p>Here is our architecture (show Figure 1). A message from the web UI or CLI goes to the AssistantService, which loads the dialogue state from SQLite. The dialogue manager calls the NLU, which I built, the knowledge and retrieval module built by Mohitha, and the mock services built by Ramesh. Suresh built the dialogue manager that ties these together. Then the state is saved and a reply is returned."</p>
+</blockquote>
+<h3>Theory to know</h3>
+<ul>
+<li><strong>Task-oriented vs open-domain dialogue:</strong> task-oriented systems help a user complete a specific goal (book, order, set up) using slots and a policy; open-domain chatbots chat about anything. Ours is task-oriented.</li>
+<li><strong>Classic modular pipeline:</strong> NLU -&gt; Dialogue State Tracking (DST) -&gt; Dialogue Policy -&gt; Natural Language Generation (NLG), with a backend/knowledge base. We follow this pipeline because each part can be tested and explained, which matters in a healthcare-adjacent setting.</li>
+</ul>
+<div class="pagebreak"></div>
+
+<h2>2. Module 1 - Natural Language Understanding (Balaji Sekhar G, ~3.5 min)</h2>
+<h3>2.1 Theory</h3>
+<p><strong>Goal of NLU:</strong> convert free text into a structured meaning: an <strong>intent</strong> (what the user wants) and <strong>entities/slots</strong> (the details).
+Example: <em>"TH-4821, I'm on my laptop with Chrome"</em> -&gt; intent <code>provide_info</code>, entities <code>{visit_code: TH-4821, device_type: desktop, browser: chrome}</code>.</p>
+<p><strong>(a) Text preprocessing</strong> (<code>nlu/preprocess.py</code>)</p>
+<ol>
+<li>Unicode normalisation and lower-casing (so "Camera" = "camera").</li>
+<li>Contraction expansion: <em>can't -&gt; cannot</em>, <em>I'm -&gt; I am</em> (keeps negation visible).</li>
+<li>Tokenisation with a regular expression.</li>
+<li><strong>Synonym canonicalisation:</strong> <em>webcam/cam -&gt; camera</em>, <em>mic -&gt; microphone</em>, <em>wifi/connection -&gt; internet</em>, <em>laptop/pc -&gt; computer</em>. This shrinks the vocabulary so a small training set generalises.</li>
+<li>Light suffix-stripping <strong>stemming</strong> (<em>working -&gt; work</em>, <em>crashes -&gt; crash</em>).</li>
+<li>Stop-word removal for retrieval (kept for intent features).</li>
+<li>Input truncated to 500 characters (robustness against very long input).</li>
+</ol>
+<p><strong>(b) Intent classification - hybrid of rules + Multinomial Naive Bayes</strong> (<code>nlu/intent_classifier.py</code>)</p>
+<p><em>Rules first (high precision):</em> regular expressions for short or special turns where a statistical model is weak - "yes/ok" -&gt; <code>affirm</code>, "no/nope" -&gt; <code>deny</code>, "actually ... / I meant ..." -&gt; <code>correction</code>, "start over" -&gt; <code>restart</code>, medical words like <em>dose, symptom, chest pain</em> -&gt; <code>out_of_scope</code>.</p>
+<p><em>Naive Bayes second:</em> trained from scratch on 178 synthetic utterances for 15 intents.</p>
+<ul>
+<li>Features: unigrams + bigrams + a <code>__NEG__</code> flag if a negation word appears (so "camera <strong>not</strong> working" differs from "camera working").</li>
+<li>Bayes rule with the "naive" assumption that features are independent given the class:</li>
+</ul>
+<pre><code>P(intent | words)  ∝  P(intent) × Π  P(word_i | intent)
+
+P(word | intent) = (count(word, intent) + α) / (total words in intent + α·|V|)      α = 0.5 (Laplace / additive smoothing)
+</code></pre>
+<ul>
+<li>We compute in <strong>log space</strong> (sum of logs) to avoid numerical underflow, then apply <strong>softmax</strong> to turn scores into probabilities.</li>
+<li><strong>Confidence threshold 0.40:</strong> if the best probability is below 0.40 the intent becomes <code>unknown</code> and the assistant asks again instead of guessing. This is a deliberate safety choice.</li>
+</ul>
+<p><em>Why Naive Bayes and not BERT?</em> Small dataset, trains in milliseconds, fully explainable, no GPU or API keys, reproducible. A transformer is planned for Phase II.</p>
+<p><strong>(c) Entity extraction</strong> (<code>nlu/entities.py</code>) - rule-based (regex + gazetteers/word lists):</p>
+<ul>
+<li><strong>Visit code</strong> <code>TH-1234</code> (also "th 1234"; a bare "4821" is accepted only when the assistant is waiting for a code - <strong>context-dependent extraction</strong>). Malformed codes like <code>TH-48</code> are flagged as invalid.</li>
+<li><strong>Device:</strong> iPhone/iPad -&gt; <code>ios</code>, Android/Samsung -&gt; <code>android</code>, laptop/PC/Chrome -&gt; <code>desktop</code>; <strong>negation-aware</strong> ("iPhone, <strong>not</strong> Android" -&gt; ios).</li>
+<li><strong>Browser + version</strong> (Chrome 120), <strong>OS version</strong> (iOS 14), <strong>speed</strong> (18 Mbps, 600 kbps -&gt; 0.6 Mbps), <strong>setup-step mentions</strong> (camera, microphone, consent ...).</li>
+</ul>
+<h3>2.2 Live demo (CLI with <code>--debug</code>)</h3>
+<p>Run <code>python -m telehealth_assistant --debug</code> and type:</p>
+<table>
+<thead>
+<tr>
+<th>Type this</th>
+<th>Point out in the debug line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TH-4821, I'm on my laptop with Chrome</code></td>
+<td>intent <code>provide_info</code>, 3 entities extracted in one sentence</td>
+</tr>
+<tr>
+<td><code>my speed test shows 18 mbps</code></td>
+<td>speed entity 18.0, step <code>network</code></td>
+</tr>
+<tr>
+<td><code>my camera is not working</code></td>
+<td>intent <code>report_problem</code> (negation feature), step <code>camera</code></td>
+</tr>
+<tr>
+<td><code>yes</code></td>
+<td>intent <code>affirm</code>, source = rule, confidence 1.0</td>
+</tr>
+<tr>
+<td><code>asdf qwer</code></td>
+<td>intent <code>unknown</code> (below 0.40) - safe fallback</td>
+</tr>
+</tbody>
+</table>
+<p>Then show <code>python scripts/evaluate.py</code> (intent part) and <code>python -m pytest tests/test_nlu.py</code>.</p>
+<h3>2.3 What to say (script)</h3>
+<blockquote>
+<p>"My module is NLU. It turns text into an intent and entities. First the preprocessor normalises the text, expands contractions so that negation is not lost, maps synonyms like <em>webcam</em> to <em>camera</em>, and stems words. For intents we use a hybrid: high-precision regex rules for short turns like 'yes', 'no' and corrections, then a Multinomial Naive Bayes classifier that I implemented from scratch with unigram, bigram and negation features and Laplace smoothing. If confidence is below 0.40 we return 'unknown' rather than guess.</p>
+<p>Entities are extracted with regular expressions: visit codes, device type with negation handling, browser and OS version, speed and setup steps. As you can see in the debug output, one sentence gives three entities.</p>
+<p>On 46 held-out utterances the classifier reaches <strong>84.8 % accuracy and 0.884 macro-F1</strong>. Most errors are very short phrases such as 'hiya' that fall back to 'unknown', which is safe because the assistant simply asks again."</p>
+</blockquote>
+<h3>2.4 Likely questions</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Why is it called <em>naive</em>?</td>
+<td>It assumes words are independent given the intent; wrong in reality but works well for short texts.</td>
+</tr>
+<tr>
+<td>Why smoothing?</td>
+<td>Without it, one unseen word gives probability 0 and kills the whole product.</td>
+</tr>
+<tr>
+<td>Why log probabilities?</td>
+<td>Multiplying many small numbers underflows to 0; adding logs is stable.</td>
+</tr>
+<tr>
+<td>Accuracy vs macro-F1?</td>
+<td>Accuracy = share correct; macro-F1 = average F1 over intents, so rare intents count equally.</td>
+</tr>
+<tr>
+<td>Why rules too?</td>
+<td>"no" or "yes" has almost no features; rules give 100 % precision on such patterns.</td>
+</tr>
+</tbody>
+</table>
+<div class="pagebreak"></div>
+
+<h2>3. Module 2 - Dialogue Management (Suresh Babu V, ~4 min)</h2>
+<h3>3.1 Theory</h3>
+<p><strong>Dialogue State Tracking (DST):</strong> the <em>state</em> is the system's memory of the conversation - everything needed to decide the next action. We use a <strong>frame-based (slot-filling) state</strong> (<code>dialogue/state.py</code>):</p>
+<pre><code>slots:           visit_code, device_type, browser, browser_version, os_version, speed_mbps
+completed_steps: visit_code, network, app, camera, microphone, av_test, consent (+ optional location)
+pending:         what the assistant is waiting for  (visit_code | device_type | speed | resolution | confirm_join)
+active_issue:    current problem + guide entries already tried
+corrections, escalations, invalid_code_attempts, unknown_streak, outcome, history
+</code></pre>
+<p><strong>Dialogue policy:</strong> decides the next system action from the state. Ours is a <strong>rule-based (hand-crafted) policy</strong> - deterministic and auditable, which is important because some constraints must <em>always</em> hold (you cannot join before the required steps are done).</p>
+<p><strong>Key ideas implemented in <code>dialogue/manager.py</code>:</strong></p>
+<ol>
+<li><strong>Context carry-over / contextual interpretation:</strong> the <code>pending</code> field tells the system how to read short replies. "4821" is a visit code when the code is pending; "yes" means <em>the fix worked</em> when a troubleshooting answer is pending, but <em>connect me</em> when a join confirmation is pending.</li>
+<li><strong>Slot filling with prompts for missing information:</strong> always ask for the first missing prerequisite: visit code -&gt; device -&gt; next setup step.</li>
+<li><strong>Validation:</strong> malformed / unknown / cancelled / expired codes are rejected with a reason; the same question is kept.</li>
+<li><strong>Corrections (state update):</strong> "Actually I'm on an iPhone, not Android" changes <code>device_type</code>, <strong>resets only device-specific steps</strong> (app, camera, microphone, A/V test) and keeps generic progress (visit code, network, consent). Each correction is logged.</li>
+<li><strong>Task tracking:</strong> steps are ticked from free text and "what is left?" shows progress.</li>
+<li><strong>Fallback / repair:</strong> unknown input -&gt; re-prompt; after 2 unknown turns -&gt; offer a menu.</li>
+<li><strong>NLG:</strong> template-based responses (<code>dialogue/responses.py</code>) - no hallucination, every instruction comes from curated data.</li>
+</ol>
+<p>Show <strong>Figure 3 (state machine)</strong>: ask visit code -&gt; ask device -&gt; checklist -&gt; troubleshoot -&gt; escalate / confirm join -&gt; waiting room.</p>
+<h3>3.2 Live demo (web UI)</h3>
+<p>Click <strong>New session</strong> and type (sidebar shows the tracked state live):</p>
+<table>
+<thead>
+<tr>
+<th>Type this</th>
+<th>What to point out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Hi, I need to get ready for my video visit</code></td>
+<td>Missing info -&gt; asks for visit code</td>
+</tr>
+<tr>
+<td><code>TH-48</code></td>
+<td>Invalid format rejected, same question kept</td>
+</tr>
+<tr>
+<td><code>4821</code></td>
+<td>Short reply interpreted as a code because the code is pending</td>
+</tr>
+<tr>
+<td><code>I'm using an Android phone</code></td>
+<td>Device slot filled, Android-specific checklist</td>
+</tr>
+<tr>
+<td><code>speed test says 20 mbps</code></td>
+<td>Network step ticked</td>
+</tr>
+<tr>
+<td><code>I installed the app</code></td>
+<td>App step ticked, progress 3/7</td>
+</tr>
+<tr>
+<td><code>what is left?</code></td>
+<td>Progress list from the state</td>
+</tr>
+<tr>
+<td><code>Actually I'm on an iPhone, not Android</code></td>
+<td><strong>Correction</strong>: app/camera reset, network kept, iOS instructions</td>
+</tr>
+</tbody>
+</table>
+<p>Then open <code>http://127.0.0.1:8000/sessions/&lt;session id&gt;</code> (session id is in the top-right corner of the UI) to show the JSON state: slots, completed_steps, corrections.</p>
+<h3>3.3 What to say (script)</h3>
+<blockquote>
+<p>"I am Suresh Babu V, BITS ID 2025AB05129. My module is dialogue management - the brain that keeps context. The state is a frame of slots plus the list of completed steps, the pending question, the active issue, and logs of corrections and escalations. It is saved after every turn, so context survives across turns and even server restarts.</p>
+<p>Watch: when I type just '4821', the system knows it is waiting for a visit code, so it reads it as TH-4821. When I say 'Actually I'm on an iPhone, not Android', the correction handler updates the device, resets only the steps that depend on the device, and keeps my internet check. Here is the JSON state with the correction logged.</p>
+<p>The policy is rule-based on purpose: requirements such as 'no join before setup is complete' must always hold, and a deterministic policy guarantees that and is easy to test. All five core scenarios succeed in 5 out of 5 repeated runs, with 5.4 turns on average."</p>
+</blockquote>
+<h3>3.4 Likely questions</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is a slot?</td>
+<td>A named piece of information the task needs (visit code, device).</td>
+</tr>
+<tr>
+<td>Rule-based vs learned policy?</td>
+<td>Rules: predictable, need no data, easy to verify. Learned (RL / supervised): flexible but needs data and is hard to guarantee. Phase I needs guarantees.</td>
+</tr>
+<tr>
+<td>How is context stored?</td>
+<td><code>DialogueState</code> serialised to JSON in SQLite, keyed by session id.</td>
+</tr>
+<tr>
+<td>How do you handle a user changing their mind?</td>
+<td>Correction intent + negated-entity detection; old value replaced, dependent steps reset, change logged.</td>
+</tr>
+<tr>
+<td>What if the user asks something unrelated?</td>
+<td>Out-of-scope reply, then the pending question is repeated so the task resumes.</td>
+</tr>
+</tbody>
+</table>
+<div class="pagebreak"></div>
+
+<h2>4. Module 3 - Knowledge Base and Troubleshooting Retrieval (Duggina Mohitha, ~3.5 min)</h2>
+<h3>4.1 Theory</h3>
+<p><strong>Knowledge base (synthetic):</strong></p>
+<ul>
+<li><code>data/setup_steps.json</code> - 8 setup steps with <strong>device-specific instructions</strong> for desktop browser, iOS app and Android app; supported browsers (Chrome/Edge 110+, Firefox 115+, Safari 16+) and OS minimums (iOS 15+, Android 10+). Loaded by <code>knowledge/checklist.py</code>, which computes progress and the next required step.</li>
+<li><code>data/troubleshooting_guide.json</code> - <strong>16 guide entries TG-01 ... TG-16</strong> (camera, microphone, sound, echo, network, browser, app crash, visit code, waiting room, consent, video quality). Each entry has a title, symptom phrases, device list, related step and fix steps.</li>
+</ul>
+<p><strong>Information retrieval with BM25</strong> (<code>knowledge/retriever.py</code>): given the user's problem description, rank guide entries. BM25 (Okapi Best Matching 25) is the standard lexical ranking function used in search engines:</p>
+<pre><code>score(D, Q) = Σ over query terms t:  IDF(t) × f(t,D) × (k1 + 1) / ( f(t,D) + k1 × (1 − b + b × |D| / avgdl) )
+
+IDF(t) = ln( 1 + (N − n(t) + 0.5) / (n(t) + 0.5) )
+</code></pre>
+<ul>
+<li><code>f(t,D)</code> term frequency in the entry; <code>|D|</code> entry length; <code>avgdl</code> average length; <code>N</code> number of entries; <code>n(t)</code> entries containing t.</li>
+<li><strong>IDF</strong> rewards rare, informative words ("echo", "permission") over common ones.</li>
+<li><strong>k1 = 1.5</strong> controls term-frequency saturation (the 5th "camera" adds little); <strong>b = 0.75</strong> normalises for long entries.</li>
+</ul>
+<p><strong>Our domain adaptations:</strong></p>
+<ol>
+<li><strong>Field boosting</strong> - title and symptom phrases are repeated in the indexed text so they weigh more than fix-step text.</li>
+<li><strong>Device filter</strong> - only entries for the user's device are considered (an iPhone user never gets Android steps).</li>
+<li><strong>Step boost (+2.0)</strong> - if NLU found "camera", camera entries get a bonus (combines structured NLU output with lexical retrieval).</li>
+<li><strong>Minimum score 1.0</strong> - below it, "no match", so the assistant escalates instead of giving an irrelevant answer.</li>
+<li><strong>Citations</strong> - every answer shows the source, e.g. <code>[TG-03] "Camera permission denied on Android"</code> (grounded, verifiable answers).</li>
+</ol>
+<p><strong>Troubleshooting loop and escalation:</strong> show best entry -&gt; ask "Did that fix it?" -&gt; <strong>yes</strong>: tick the step; <strong>no</strong>: try the next-best entry (excluding ones already tried); after <strong>2 failed attempts</strong> or no match -&gt; create a simulated support ticket <code>SUP-XXXXXX</code>.</p>
+<p><em>Why BM25 and not embeddings/LLM?</em> Small keyword-rich guide, deterministic, no model download, exact citations, no hallucination. Dense / hybrid retrieval is our Phase II comparison.</p>
+<h3>4.2 Live demo (web UI)</h3>
+<p>New session, then:</p>
+<table>
+<thead>
+<tr>
+<th>Type this</th>
+<th>What to point out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Code TH-4821, I have an Android phone</code></td>
+<td>Device known -&gt; Android filter active</td>
+</tr>
+<tr>
+<td><code>my camera is not working</code></td>
+<td>Top hit <strong>TG-03</strong> Android camera fix, cited</td>
+</tr>
+<tr>
+<td><code>yes that fixed it</code></td>
+<td>Camera step ticked automatically</td>
+</tr>
+<tr>
+<td><code>now the microphone is not detected</code></td>
+<td><strong>TG-06</strong> (step boost for microphone)</td>
+</tr>
+<tr>
+<td><code>no</code></td>
+<td>Escalation -&gt; ticket <code>SUP-XXXXXX</code></td>
+</tr>
+</tbody>
+</table>
+<p>Second session for validation with retrieval: <code>TH-4821</code> -&gt; <code>laptop with internet explorer</code> (incompatible browser, <strong>TG-10</strong>) -&gt; <code>my speed is 0.6 mbps</code> (below 1.5 Mbps, <strong>TG-09</strong>).</p>
+<p>Optionally show <code>data/troubleshooting_guide.json</code> (one entry) and the retrieval part of <code>python scripts/evaluate.py</code>.</p>
+<h3>4.3 What to say (script)</h3>
+<blockquote>
+<p>"I am Duggina Mohitha, BITS ID 2025AB05269. My module is the knowledge base and troubleshooting retrieval. The checklist file gives device-specific steps; the troubleshooting guide has 16 synthetic entries. When the user describes a problem, I rank the entries with BM25, which combines term frequency, inverse document frequency and length normalisation. I added three domain improvements: a device filter, a boost for the component the NLU detected, and a minimum score so that we escalate instead of giving a wrong answer.</p>
+<p>Here the Android user says the camera is not working; the top result is TG-03, and the reply cites it. When the guide does not help, after the user says 'no' a simulated support ticket is raised. On 16 labelled queries the retriever reaches <strong>Hit@1 = 1.0 and MRR = 1.0</strong>."</p>
+</blockquote>
+<h3>4.4 Likely questions</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BM25 vs TF-IDF?</td>
+<td>BM25 adds term-frequency saturation (k1) and length normalisation (b), so it ranks better.</td>
+</tr>
+<tr>
+<td>What are Hit@1 and MRR?</td>
+<td>Hit@1 = correct entry ranked first; MRR = average of 1/rank of the correct entry.</td>
+</tr>
+<tr>
+<td>What if no entry matches?</td>
+<td>Score &lt; 1.0 -&gt; no hit -&gt; escalation ticket; we never invent instructions.</td>
+</tr>
+<tr>
+<td>Why cite sources?</td>
+<td>Users and clinic staff can verify the advice; it is the basis of grounded RAG.</td>
+</tr>
+<tr>
+<td>Limitation?</td>
+<td>Lexical matching misses paraphrases without shared words; Phase II adds dense embeddings.</td>
+</tr>
+</tbody>
+</table>
+<div class="pagebreak"></div>
+
+<h2>5. Module 4 - Mock Services, Persistence, Interfaces, Testing &amp; Evaluation (P Ramesh Yadav, ~4 min)</h2>
+<h3>5.1 Theory</h3>
+<p><strong>Mock backend services</strong> (<code>services/</code>) - the brief requires simulated, not real, actions:</p>
+<ul>
+<li><code>visit_service.py</code>: synthetic visit schedule (<code>data/visits.json</code>) with times <strong>relative to server start</strong>, so the demo works at any time. Checks status (scheduled / cancelled), code format and the <strong>join window</strong> (15 min before to 30 min after start). A successful join returns a simulated waiting-room URL (<code>telehealth.example.invalid</code>) and queue position.</li>
+<li><code>device_check.py</code>: <strong>pre-flight check</strong> before joining - browser/OS compatibility, speed &gt;= 1.5 Mbps, camera and microphone ready. If a check fails, the step is re-opened and the user is guided to fix it.</li>
+</ul>
+<p><strong>Persistence</strong> (<code>storage/session_store.py</code>): <strong>SQLite</strong> with two tables -
+<code>sessions(session_id, state_json, updated_at)</code> and <code>turns(id, session_id, role, text, intent, confidence, created_at)</code>.
+Upsert on save, a thread lock for concurrent API requests, and a transcript per session for auditing and evaluation.</p>
+<p><strong>Interfaces</strong> (<code>interface/</code>): one <code>AssistantService</code> (load state -&gt; <code>DialogueManager.handle</code> -&gt; save state + log turns) shared by</p>
+<ul>
+<li><strong>FastAPI REST API</strong>: <code>POST /sessions</code>, <code>POST /chat</code>, <code>GET /sessions/{id}</code>, <code>GET /sessions/{id}/transcript</code>, <code>DELETE /sessions/{id}</code>, <code>GET /health</code>. Pydantic validates requests (message &gt; 2,000 chars -&gt; HTTP 422; unknown session -&gt; 404); a global handler hides stack traces.</li>
+<li><strong>Web UI</strong> (HTML/CSS/JS) with a live status sidebar; <strong>CLI</strong> with <code>--debug</code>.</li>
+</ul>
+<p><strong>Testing and evaluation:</strong></p>
+<ul>
+<li><strong>pytest - 64 tests</strong>: unit tests per module, 5 scenario tests (UC1-UC5), edge tests (empty, gibberish, long input, cancelled/expired codes, old iOS, early join, urgent medical input, restart), API tests with FastAPI <code>TestClient</code>.</li>
+<li><strong>Fixed simulated clock</strong> in tests -&gt; reproducible results.</li>
+<li><strong>Metrics</strong> (<code>scripts/evaluate.py</code>): task success rate, edge pass rate, average turns, latency p50/p95 (measured with <code>time.perf_counter()</code>), plus intent and retrieval metrics.</li>
+</ul>
+<h3>5.2 Live demo</h3>
+<ol>
+<li><strong>UC5 - actionable outcome (web UI):</strong> new session -&gt; <code>TH-4821, laptop, using Chrome</code> -&gt; <code>join my visit</code> (<strong>blocked</strong>, open steps listed) -&gt; <code>speed test 15 mbps</code> -&gt; <code>the audio and video test worked</code> -&gt; <code>I accepted the consent form</code> -&gt; <code>yes</code> -&gt; <strong>pre-flight passed, waiting-room link, queue position 1</strong>.</li>
+<li><strong>Edge cases:</strong> new session -&gt; press Send on empty input -&gt; <code>asdf qwer</code> -&gt; <code>TH-6194</code> (cancelled) -&gt; <code>TH-3307</code> (expired) -&gt; <code>what dose of paracetamol should I take?</code> (declined) -&gt; <code>I have chest pain</code> (emergency message).</li>
+<li><strong>API:</strong> open <code>/docs</code> (Swagger), run <code>POST /sessions</code>, then <code>POST /chat</code> with <code>{"session_id": "...", "message": "TH-4821 on Android"}</code>, then <code>GET /sessions/{id}/transcript</code>.</li>
+<li><strong>Tests and metrics:</strong> <code>python -m pytest</code> (64 passed) and <code>python scripts/evaluate.py</code>.</li>
+</ol>
+<h3>5.3 What to say (script)</h3>
+<blockquote>
+<p>"I am P Ramesh Yadav, BITS ID 2025AA05964. My module is the backend, persistence, interfaces and testing. The visit service simulates the clinic schedule and join window; the pre-flight check verifies compatibility, speed, camera and microphone before joining. Here, joining is blocked until the required steps are done; after completing them, the pre-flight check passes and the user is placed in the simulated waiting room - this is the actionable outcome.</p>
+<p>Every turn is stored in SQLite, and the same service powers the REST API, the web UI and the CLI. Here is the Swagger page and the transcript endpoint. For negative cases: empty input, gibberish, cancelled and expired codes, and medical questions are all handled without crashing.</p>
+<p>Our test suite has <strong>64 tests, all passing</strong>. Task success is 100 % across 5 scenarios repeated 5 times, edge cases pass 4 out of 4, and median turn latency is below 1 millisecond on a CPU."</p>
+</blockquote>
+<h3>5.4 Likely questions</h3>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Why mock services?</td>
+<td>The brief forbids real external actions and real patient data; mocks make the behaviour testable and safe.</td>
+</tr>
+<tr>
+<td>Why SQLite?</td>
+<td>Zero configuration, file-based, survives restarts, enough for Phase I; Redis/Postgres for scale later.</td>
+</tr>
+<tr>
+<td>How do you make tests reproducible?</td>
+<td>Fixed simulated clock, deterministic models, pinned dependency versions.</td>
+</tr>
+<tr>
+<td>What does HTTP 422 mean?</td>
+<td>Request validation failed (Pydantic), e.g. message too long.</td>
+</tr>
+<tr>
+<td>How was latency measured?</td>
+<td><code>time.perf_counter()</code> around <code>DialogueManager.handle()</code> for 195 turns, batch size 1, single process, CPU.</td>
+</tr>
+</tbody>
+</table>
+<div class="pagebreak"></div>
+
+<h2>6. Conclusion (P Ramesh Yadav, ~1 min)</h2>
+<blockquote>
+<p>"To summarise: we built a task-oriented telehealth setup assistant that carries context across turns, asks for missing information, validates and corrects user input, troubleshoots with cited sources, escalates when needed, and joins a simulated visit.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task success (5 use cases x 5 runs)</td>
+<td>100 %</td>
+</tr>
+<tr>
+<td>Edge cases</td>
+<td>4 / 4</td>
+</tr>
+<tr>
+<td>Intent accuracy / macro-F1</td>
+<td>84.8 % / 0.884</td>
+</tr>
+<tr>
+<td>Retrieval Hit@1 / MRR</td>
+<td>1.0 / 1.0</td>
+</tr>
+<tr>
+<td>Average turns</td>
+<td>5.4</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td>64 passed</td>
+</tr>
+</tbody>
+</table>
+<p>Limitations: the intent model is trained on a small synthetic set, entity extraction is rule-based, and device checks are simulated. In Phase II we plan a transformer-based NLU, hybrid dense + BM25 retrieval, real browser camera/microphone checks, a voice channel and a small user study.</p>
+<p>We used an AI coding assistant to help scaffold code and documentation; all output was reviewed and tested by us, and each member can explain their module. Thank you."</p>
+</blockquote>
+<h2>7. Quick glossary (for viva)</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intent</td>
+<td>The user's goal in one message (e.g. <code>report_problem</code>).</td>
+</tr>
+<tr>
+<td>Entity / slot</td>
+<td>A detail needed by the task (visit code, device).</td>
+</tr>
+<tr>
+<td>DST</td>
+<td>Dialogue State Tracking - keeping the conversation memory up to date.</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>Rule/model that picks the next system action from the state.</td>
+</tr>
+<tr>
+<td>NLG</td>
+<td>Natural Language Generation - producing the reply text (templates here).</td>
+</tr>
+<tr>
+<td>Fallback</td>
+<td>Safe reply when input is not understood.</td>
+</tr>
+<tr>
+<td>BM25</td>
+<td>Lexical ranking function using TF, IDF and length normalisation.</td>
+</tr>
+<tr>
+<td>Grounding / citation</td>
+<td>Answer comes from a known source and names it.</td>
+</tr>
+<tr>
+<td>Hit@k, MRR</td>
+<td>Retrieval metrics: correct item in top-k; mean of 1/rank.</td>
+</tr>
+<tr>
+<td>Macro-F1</td>
+<td>Average F1 across classes, each class weighted equally.</td>
+</tr>
+<tr>
+<td>p50 / p95 latency</td>
+<td>Median and 95th-percentile response time.</td>
+</tr>
+</tbody>
+</table></body></html>

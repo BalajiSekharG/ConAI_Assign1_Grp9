@@ -17,7 +17,7 @@
 | 3 | Duggina Mohitha | 2025AB05269 | 2025ab05269@wilp.bits-pilani.ac.in | Knowledge base, checklist and troubleshooting retrieval |
 | 4 | P Ramesh Yadav | 2025AA05964 | 2025aa05964@wilp.bits-pilani.ac.in | Mock services, persistence, API / CLI / web UI, testing & evaluation |
 
-**GitHub repository (tag `assignment-1`):** `<GITHUB_REPO_URL>`
+**GitHub repository (tag `assignment-1`):** [https://github.com/BalajiSekharG/ConAI_Assign1_Grp9](https://github.com/BalajiSekharG/ConAI_Assign1_Grp9)
 
 **Microsoft Stream demonstration:** `<MICROSOFT_STREAM_URL>`
 
@@ -88,13 +88,13 @@ Reproducible (fixed seeds/clock in tests, pinned dependencies), runs on a laptop
 
 ### 2.3 Use cases (five distinct conversational scenarios)
 
-| UC | Goal | Required information | Expected output | Validation / error case |
-|---|---|---|---|---|
-| UC1 - Start setup and collect missing information | User starts with no details and gets a personalised checklist | Visit code, device type | Visit details confirmed, device-specific checklist, first pending step | Malformed code `TH-48` rejected; bare `4821` normalised to `TH-4821` |
-| UC2 - Track completed steps across turns | User reports progress in free text over several turns | Device, step mentions, speed value | Steps ticked, "5/7 required done", next step = audio/video test | Speed result interpreted only while a speed is expected; progress survives across turns |
-| UC3 - Troubleshoot and escalate | Fix a camera/microphone problem using the sample guide | Device, component (camera/mic/...), outcome yes/no | Device-specific fix steps citing `[TG-03]` / `[TG-06]`; step ticked on "yes"; ticket `SUP-XXXXXX` on "no" | No matching guide entry or 2 failed attempts -> escalation |
-| UC4 - Correct device and visit code | User corrects earlier information mid-dialogue | New device / new code | State updated, device-specific steps reset, generic steps kept, new code re-validated, correction logged | Negated device ("iPhone, not Android") resolved correctly |
-| UC5 - Join the simulated visit | Enter the waiting room when ready | All required steps, visit in join window | Pre-flight passes; simulated waiting-room URL and queue position | Join blocked with list of open steps; "too early" message outside window |
+| UC | Goal | Example user input | Required information | Expected behaviour / output | Validation / error case | Success criteria |
+|---|---|---|---|---|---|---|
+| UC1 - Start setup and collect missing information | Get a personalised checklist starting with no details | "Hi, I need to get ready for my video appointment" -> "TH-48" -> "4821" -> "I'll use my laptop with Chrome" | Visit code, device type | Asks for code, rejects `TH-48`, normalises `4821` to `TH-4821`, confirms visit, asks device, shows desktop checklist | Malformed / unknown code re-prompted | Visit TH-4821 validated, device = desktop, checklist shown, next step (internet check) requested |
+| UC2 - Track completed steps across turns | Report progress in free text over several turns | "My visit code is TH-4821 and I'm on my laptop" -> "my speed test says 20 mbps" -> "I opened Chrome and allowed the camera and the mic" -> "what is left?" | Device, step mentions, speed value | Steps ticked each turn, progress "5/7 required done", next step = audio/video test | Speed read only while a speed is expected; low speed not ticked | 5/7 required steps ticked from free text; progress listed; correct next step |
+| UC3 - Troubleshoot and escalate | Fix camera/microphone problems using the sample guide | "Code TH-4821, I have an Android phone" -> "my camera is not working" -> "yes that fixed it" -> "now the microphone is not detected" -> "no" | Device, component, outcome yes/no | Android-specific fix steps citing `[TG-03]`, camera ticked on "yes"; `[TG-06]` for mic; ticket `SUP-XXXXXX` after failed attempts | No matching guide entry or 2 failed attempts -> escalation | TG-03 cited and camera ticked; TG-06 cited; SUP- ticket created after "no" |
+| UC4 - Correct device and visit code | Correct earlier information mid-dialogue | "TH-4821 on Android" -> "speed is 30 mbps" -> "I installed the app and allowed the camera" -> "Actually I'm on an iPhone, not Android" -> "sorry, my code is actually TH-7742" | New device / new code | Device-specific steps reset, generic steps kept, new code re-validated, correction logged | Negated device ("iPhone, not Android") resolved correctly | Device android -> ios (app/camera reset, network kept); code TH-4821 -> TH-7742; 2 corrections logged |
+| UC5 - Join the simulated visit | Enter the waiting room when ready | "TH-4821, laptop, using Chrome" -> "join my visit" -> "speed test 15 mbps" -> "the audio and video test worked" -> "I accepted the consent form" -> "yes" (join) | All required steps, visit in join window | First join blocked with open steps listed; after completion pre-flight passes and a simulated waiting-room URL + queue position are returned | Join blocked outside the window ("too early") or when a check fails | First join blocked; final outcome = `waiting_room` with simulated link |
 
 Negative/edge scenarios: **EC1** empty and gibberish input, **EC2** cancelled / unknown / expired visit codes, **EC3** unsupported browser and low bandwidth, **EC4** out-of-scope and urgent medical input.
 
@@ -128,8 +128,18 @@ The system is a modular pipeline. Each interface (web UI via REST, CLI) calls `A
 | Retriever | `knowledge/retriever.py` + `data/troubleshooting_guide.json` | BM25 (k1 = 1.5, b = 0.75) with title/keyword field boosting, device filter and +2.0 step boost |
 | Visit service | `services/visit_service.py` + `data/visits.json` | Synthetic schedule (relative times), status/join-window checks, simulated waiting-room link |
 | Pre-flight check | `services/device_check.py` | Browser/OS compatibility, speed threshold, camera/mic state |
-| Session store | `storage/session_store.py` | SQLite tables `sessions(session_id, state_json, updated_at)` and `turns(session_id, turn, role, text, meta_json, ts)` |
-| Interfaces | `interface/api.py`, `cli.py`, `static/index.html` | FastAPI REST, browser chat with live checklist sidebar, terminal chat |
+| Session store | `storage/session_store.py` | SQLite tables `sessions(session_id, state_json, updated_at)` and `turns(id, session_id, role, text, intent, confidence, created_at)` |
+| Interfaces | `interface/api.py`, `cli.py`, `static/index.html`, `streamlit_app.py` | FastAPI REST, browser chat with live checklist sidebar, Streamlit chat app, terminal chat |
+
+### 3.5 Module interfaces
+
+| Module (owner) | Public interface | Input -> output |
+|---|---|---|
+| NLU (Balaji) | `preprocess(text, max_chars=500)`; `HybridIntentClassifier.predict(text)`; `EntityExtractor.extract(text, expected_slot)` | raw text -> `Preprocessed` tokens; `IntentPrediction(intent, confidence, source)`; `Entities` (visit code, device, browser, versions, speed, steps) |
+| Dialogue (Suresh) | `DialogueManager.handle(state, text)`; `DialogueManager.summary(state)`; `DialogueState.to_dict()/from_dict()` | current state + user text -> `TurnResult(reply, intent, confidence, entities, actions)` and updated state |
+| Knowledge (Mohitha) | `SetupChecklist.steps_for(device)`, `.next_step(device, completed)`, `.progress(device, completed)`; `GuideRetriever.search(query, device, top_k, exclude, prefer_steps)` | device + completed steps -> next `Step` / progress; query -> ranked `RetrievalHit(entry, score)` |
+| Services & storage (Ramesh) | `VisitService.lookup(code)`, `.join(code, session_id)`; `run_preflight(...)`; `SessionStore.load/save/log_turn/transcript` | code -> `VisitLookup` / `JoinResult`; device facts -> `CheckResult` list; session ID <-> JSON state in SQLite |
+| Interfaces (Ramesh) | `AssistantService.start_session()`, `.chat(session_id, message)`; REST `POST /sessions`, `POST /chat`, `GET /sessions/{id}`, `GET /sessions/{id}/transcript`; CLI; Streamlit app (`streamlit run streamlit_app.py`) | HTTP / terminal text -> JSON reply with intent, confidence and state summary |
 
 ## 4. Technology Decisions and Justification
 
@@ -140,7 +150,7 @@ The system is a modular pipeline. Each interface (web UI via REST, CLI) calls `A
 | **Explicit frame-based dialogue state + hand-written policy** | End-to-end neural/LLM dialogue | The task has hard constraints (cannot join before steps are done, join window, escalation rule) that must be guaranteed and auditable in a healthcare-adjacent setting. |
 | **BM25 retrieval with citations** | Dense embeddings, LLM RAG | Guide is small and keyword-rich; BM25 is deterministic, needs no model download, and lets us cite the exact entry. Dense/hybrid retrieval is a Phase II comparison. |
 | **Template NLG** | LLM generation | No hallucination risk; every instruction comes from the curated guide or checklist. |
-| **FastAPI + static HTML/JS UI + CLI** | Streamlit, Flask, Gradio | FastAPI gives typed request validation (e.g. 422 for > 2000-char payloads) and auto Swagger docs; a dependency-free static UI keeps the install small. |
+| **FastAPI + static HTML/JS UI + Streamlit UI + CLI** | Flask, Gradio | FastAPI gives typed request validation (e.g. 422 for > 2000-char payloads) and auto Swagger docs; a dependency-free static UI keeps the install small. |
 | **SQLite persistence** | Redis, in-memory dict | Zero-configuration, file-based, survives restarts, enables transcripts for evaluation. |
 | **Mock services with relative time** | Real scheduling API | Required by the brief (no real external actions); relative offsets keep the demo working at any time; tests inject a fixed clock. |
 
@@ -173,9 +183,9 @@ DialogueState
 ## 6. Implementation
 
 - **Language/runtime:** Python 3.10.12; no ML libraries (classifier and BM25 implemented in ~250 lines).
-- **Libraries:** FastAPI 0.115.6, Starlette 0.41.3, Pydantic 2.x, Uvicorn 0.x, pytest 8.3.4, httpx 0.28.1 (versions pinned in `requirements.txt`).
+- **Libraries:** FastAPI 0.119.1, Starlette 0.48.0, Streamlit 1.65.0, Pydantic 2.x, Uvicorn 0.x, pytest 8.3.4, httpx 0.28.1 (versions pinned in `requirements.txt`).
 - **Model identifiers:** `NaiveBayesIntentClassifier(alpha=0.5)` trained on `data/intents.json` at start-up; `GuideRetriever(k1=1.5, b=0.75, min_score=1.0, step_boost=2.0)` over `data/troubleshooting_guide.json` (16 entries). No pretrained or hosted model is used in Phase I.
-- **Size:** ~2,200 lines of Python across 7 sub-packages, 6 synthetic JSON data files, 64 tests.
+- **Size:** ~2,200 lines of Python across 7 sub-packages, 6 synthetic JSON data files, 65 tests.
 - **Run:** `python -m uvicorn telehealth_assistant.interface.api:app` (web UI at `http://127.0.0.1:8000`, Swagger at `/docs`) or `python -m telehealth_assistant --debug` (CLI).
 - **Safety:** inputs truncated to 500 characters (API rejects > 2,000 with 422), generic error handler returns a safe message, no secrets (`.env.example` only), all names, visits and URLs are fictional (`telehealth.example.invalid`).
 
@@ -204,6 +214,9 @@ DialogueState
 
 ![CLI](screenshots/08_cli_demo.png)
 *Figure 11. CLI with `--debug` showing intent, entities and state per turn.*
+
+![Streamlit](screenshots/11_streamlit_ui.png)
+*Figure 11b. Streamlit UI (`streamlit run streamlit_app.py`) calling the same `AssistantService`: checklist sidebar and troubleshooting with citation.*
 
 ## 7. Conversation Transcripts
 
@@ -680,10 +693,10 @@ Escalations: []
 
 ### 8.1 Test procedure
 
-`python -m pytest` runs 64 tests (6 files) in < 1 s. Scenario tests replay the scripted conversations and assert on state (slots, completed steps, outcome, corrections, escalations) and on reply content; unit tests cover each module; API tests use FastAPI's `TestClient`.
+`python -m pytest` runs 65 tests (7 files) in < 1 s. Scenario tests replay the scripted conversations and assert on state (slots, completed steps, outcome, corrections, escalations) and on reply content; unit tests cover each module; API tests use FastAPI's `TestClient`.
 
 ![pytest](screenshots/09_pytest_results.png)
-*Figure 12. Test run: 64 passed.*
+*Figure 12. Test run: 65 passed.*
 
 ### 8.2 Scenario tests (expected vs. actual)
 
@@ -730,6 +743,18 @@ Escalations: []
 ![evaluation](screenshots/10_evaluation.png)
 *Figure 13. Evaluation script output.*
 
+### 8.5 Defects found and known constraints
+
+| # | Defect found during testing | Resolution / status |
+|---|---|---|
+| D1 | After the visit code was validated the assistant asked for the code again | Fixed: visit-validation action suppresses the duplicate prompt |
+| D2 | "I'm using an Android phone" during setup was not treated as a device correction | Fixed: contextualisation treats a new device value as a correction |
+| D3 | After "no" to a camera fix the retriever jumped to a microphone guide | Fixed: `prefer_steps` step boost keeps retrieval on the active component |
+| D4 | Low speed followed by "yes" ticked the network step without a new measurement | Fixed: old speed cleared and a new speed test requested |
+| D5 | "I opened Chrome" did not tick the desktop browser/app step | Fixed: supported browser marks the app step complete (UC5 now passes) |
+| D6 | 7 of 46 held-out utterances misclassified (e.g. *hiya*, *show me the options*) | Open: mostly fall back to `unknown` safely; Phase II encoder classifier |
+| C1 | Device checks rely on what the user reports | Known constraint (Phase I simulation) |
+
 ## 9. Limitations
 
 - Intent model is trained on a small synthetic set; paraphrases outside it fall back to `unknown` (84.8 % held-out accuracy).
@@ -762,13 +787,32 @@ The group used an AI coding assistant (Devin, by Cognition AI) during Phase I to
 | Duggina Mohitha | 2025AB05269 | Knowledge & retrieval | Setup checklist model, synthetic troubleshooting guide, BM25 retriever with device filter and step boost; retrieval evaluation | `telehealth_assistant/knowledge/*`, `data/setup_steps.json`, `data/troubleshooting_guide.json`, `data/eval/retrieval_test.json`, `tests/test_knowledge.py` | Demonstrate UC3 (troubleshooting, citations, escalation); retrieval metrics | 25 % |
 | P Ramesh Yadav | 2025AA05964 | Backend, interfaces & QA | Mock visit and pre-flight services, SQLite store, FastAPI API, web UI, CLI, edge-case/API tests, evaluation script, README | `telehealth_assistant/services/*`, `storage/*`, `interface/*`, `scripts/*`, `tests/test_services.py`, `tests/test_api.py`, `tests/test_edge_cases.py`, `README.md` | Demonstrate UC1, UC5 and edge cases in the web UI; show API and tests | 25 % |
 
-*Each member commits their own module from their own GitHub account; commit links to be added once the repository is pushed.*
+**Technical challenge and resolution per member**
+
+| Member | Challenge | Resolution |
+|---|---|---|
+| Balaji Sekhar G | Short replies ("4821", "no") were ambiguous without context | NLU receives `expected_slot`; regex rules run before Naive Bayes for yes/no/corrections |
+| Suresh Babu V | Device corrections had to reset only device-specific steps | `device_specific_ids()` used to clear app/camera/mic while keeping generic steps |
+| Duggina Mohitha | Retriever switched to unrelated components after a failed fix | device filter, tried-ID exclusion and +2.0 step boost |
+| P Ramesh Yadav | Fixed visit times made tests time-dependent | relative visit times plus an injectable clock; 2,000-char API limit returns 422 |
+
+*Commit evidence: each member commits their own module from their own GitHub account (see the repository history at tag `assignment-1`).*
 
 ## 13. Repository and Demonstration Links
 
-- **GitHub repository:** `<GITHUB_REPO_URL>` (Phase I tag: `assignment-1`)
+- **GitHub repository:** [https://github.com/BalajiSekharG/ConAI_Assign1_Grp9](https://github.com/BalajiSekharG/ConAI_Assign1_Grp9) (Phase I tag: `assignment-1`)
 - **Microsoft Stream video (12-20 min):** `<MICROSOFT_STREAM_URL>`
 - **Reproduce:** `pip install -r requirements.txt && python -m pytest && python scripts/evaluate.py`
+
+## 14. References
+
+1. D. Jurafsky and J. H. Martin, *Speech and Language Processing*, 3rd ed. draft, ch. 4 (Naive Bayes), ch. 15 (Chatbots and Dialogue Systems).
+2. S. Robertson and H. Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond," *Foundations and Trends in Information Retrieval*, 3(4), 2009.
+3. C. D. Manning, P. Raghavan and H. Schutze, *Introduction to Information Retrieval*, Cambridge University Press, 2008.
+4. J. Williams, A. Raux and M. Henderson, "The Dialog State Tracking Challenge Series: A Review," *Dialogue & Discourse*, 7(3), 2016.
+5. FastAPI documentation, https://fastapi.tiangolo.com/ ; Pydantic documentation, https://docs.pydantic.dev/
+6. Python `sqlite3` module documentation, https://docs.python.org/3/library/sqlite3.html ; pytest documentation, https://docs.pytest.org/
+7. BITS Pilani WILP, AIMLCZG521 Conversational AI - Assignment 1 brief (S1-26).
 
 <div class="pagebreak"></div>
 
