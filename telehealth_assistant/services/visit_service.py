@@ -38,14 +38,10 @@ class VisitService:
     def __init__(self, visits: list[dict], clock: Callable[[], datetime] | None = None,
                  anchor: datetime | None = None, window_before_min: int = 15, window_after_min: int = 30):
         self.clock = clock or datetime.now
-        anchor = anchor or self.clock()
+        self.anchor = anchor
         self.window_before = timedelta(minutes=window_before_min)
         self.window_after = timedelta(minutes=window_after_min)
-        self.visits = {}
-        for v in visits:
-            item = dict(v)
-            item["start"] = (anchor + timedelta(minutes=v["start_offset_minutes"])).replace(second=0, microsecond=0)
-            self.visits[v["code"].upper()] = item
+        self.visits = {v["code"].upper(): dict(v) for v in visits}
 
     @classmethod
     def from_file(cls, path: str | Path, **kwargs) -> "VisitService":
@@ -62,13 +58,14 @@ class VisitService:
         visit = self.visits.get(code)
         if visit is None:
             return VisitLookup("not_found", code)
-        start = visit["start"]
+        now = self.clock()
+        base = self.anchor if self.anchor is not None else now
+        start = (base + timedelta(minutes=visit["start_offset_minutes"])).replace(second=0, microsecond=0)
         opens = start - self.window_before
         summary = {k: visit[k] for k in ("code", "provider", "department", "status")}
         summary["start"] = start.strftime("%Y-%m-%d %H:%M")
         if visit["status"] == "cancelled":
             return VisitLookup("cancelled", code, summary, start, opens)
-        now = self.clock()
         if now > start + self.window_after:
             return VisitLookup("expired", code, summary, start, opens)
         if now < opens:

@@ -38,14 +38,14 @@ telehealth_assistant/
   nlu/          preprocess.py, intent_classifier.py (rules + Naive Bayes), entities.py      (Balaji Sekhar G)
   dialogue/     state.py, manager.py (policy), responses.py (NLG templates)                 (Suresh Babu V)
   knowledge/    checklist.py, retriever.py (BM25)                                            (Duggina Mohitha)
-  services/     visit_service.py (mock schedule/join), device_check.py (pre-flight)          (P Ramesh Yadav)
+  services/     visit_service.py (mock schedule/join), device_check.py (pre-flight), llm_enhancer.py (Gemini) (P Ramesh Yadav)
   storage/      session_store.py (SQLite sessions + turn log)                                (P Ramesh Yadav)
   interface/    api.py (FastAPI), cli.py, service.py, static/index.html (web UI)             (P Ramesh Yadav)
   evaluation/   scenarios.py (5 core + 4 edge scripted scenarios)
 data/           synthetic JSON: setup_steps, visits, troubleshooting_guide, intents, eval/
 scripts/        run_scenarios.py (writes docs/transcripts), evaluate.py (writes docs/evaluation_results.json)
-streamlit_app.py  Streamlit chat UI (same AssistantService)                                  (P Ramesh Yadav)
-tests/          pytest suite (65 tests)
+streamlit_app.py  Streamlit chat UI (Gemini LLM default + rule-based option)                 (P Ramesh Yadav)
+tests/          pytest suite (70 tests)
 docs/           report (MD/PDF), diagrams, screenshots, transcripts, evaluation results
 ```
 
@@ -60,7 +60,7 @@ pip install -r requirements.txt
 cp .env.example .env        # optional; Windows: copy .env.example .env
 ```
 
-No API keys or secrets are needed (all external services are mocked).
+No API keys are required to run offline (all clinical services are mocked, and Streamlit automatically falls back to rule-based mode). To enable the default **LLM-enhanced (Gemini)** mode in Streamlit, set `GEMINI_API_KEY` in `.env`, in Streamlit Community Cloud Secrets, or in the sidebar.
 
 ## Run
 
@@ -71,7 +71,7 @@ python -m uvicorn telehealth_assistant.interface.api:app --host 127.0.0.1 --port
 # Command-line chat (add --debug to show intent/entities/state per turn)
 python -m telehealth_assistant --debug
 
-# Streamlit UI  ->  http://localhost:8501
+# Streamlit UI  ->  http://localhost:8501  (deployed: https://conv-ai-assign1-grp9.streamlit.app/)
 streamlit run streamlit_app.py
 ```
 
@@ -98,7 +98,7 @@ curl -s -X POST localhost:8000/chat -H "Content-Type: application/json" -d '{"se
 ## Test and evaluate
 
 ```bash
-python -m pytest                 # 65 tests: NLU, retrieval, services, 5 use cases, edge cases, API, Streamlit UI
+python -m pytest                 # 70 tests: NLU, retrieval, services, LLM enhancer, 5 use cases, edge cases, API, Streamlit UI
 python scripts/run_scenarios.py  # regenerates docs/transcripts/UC1-UC5, EC1-EC4
 python scripts/evaluate.py       # intent acc/F1, retrieval Hit@k/MRR, task success, latency
 ```
@@ -115,6 +115,8 @@ Phase I results (Python 3.10.12, Linux x86_64, CPU only): intent accuracy 0.848 
 | `JOIN_WINDOW_BEFORE_MIN` / `JOIN_WINDOW_AFTER_MIN` | `15` / `30` | join window around visit start |
 | `MAX_INPUT_CHARS` | `500` | input truncation |
 | `MAX_TROUBLESHOOT_ATTEMPTS` | `2` | guide entries tried before escalation |
+| `GEMINI_API_KEY` | *(optional)* | Google Gemini API key for Streamlit LLM-enhanced mode (falls back to rule-based if unset) |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model used in LLM-enhanced mode |
 
 ## Documentation
 
@@ -126,4 +128,5 @@ Phase I results (Python 3.10.12, Linux x86_64, CPU only): intent accuracy 0.848 
 ## Phase I tag
 
 Repository: https://github.com/BalajiSekharG/ConAI_Assign1_Grp9  
+Live Streamlit app: https://conv-ai-assign1-grp9.streamlit.app/  
 After pushing to GitHub: `git tag assignment-1 && git push origin assignment-1`.

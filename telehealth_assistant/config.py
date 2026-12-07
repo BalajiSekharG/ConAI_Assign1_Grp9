@@ -48,6 +48,8 @@ class Settings:
     max_troubleshoot_attempts: int = field(default_factory=lambda: _int("MAX_TROUBLESHOOT_ATTEMPTS", 2))
     host: str = field(default_factory=lambda: os.environ.get("HOST", "127.0.0.1"))
     port: int = field(default_factory=lambda: _int("PORT", 8000))
+    gemini_api_key: str = field(default_factory=lambda: os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or "")
+    gemini_model: str = field(default_factory=lambda: os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"))
 
 
 def get_settings() -> Settings:

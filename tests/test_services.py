@@ -27,6 +27,15 @@ def test_join_window_moves_with_clock(fixed_now):
     assert svc.lookup("TH-5530").status == "joinable"
 
 
+def test_dynamic_schedule_stays_joinable_over_time(fixed_now):
+    current = [fixed_now]
+    svc = VisitService.from_file(DATA_DIR / "visits.json", clock=lambda: current[0])
+    assert svc.lookup("TH-4821").status == "joinable"
+    current[0] = fixed_now + timedelta(days=2)
+    assert svc.lookup("TH-4821").status == "joinable"
+    assert svc.lookup("TH-3307").status == "expired"
+
+
 def test_join_returns_waiting_room(visits):
     res = visits.join("TH-4821", "s1")
     assert res.success and res.status == "waiting_room" and "TH-4821" in res.waiting_room_url
