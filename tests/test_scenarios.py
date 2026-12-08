@@ -74,3 +74,18 @@ def test_confident_turn_is_not_relabelled(chat):
     assert r.intent == r.nlu_intent == "ask_progress"
     assert not r.relabelled
 
+
+def test_escalates_after_one_attempt_when_guide_has_no_other_entry(chat):
+    # UC3: the guide has one Android microphone entry (TG-06). After "no",
+    # nothing else matches that component, so the ticket is raised before
+    # MAX_TROUBLESHOOT_ATTEMPTS (2) is reached.
+    chat("TH-4821 Android")
+    r = chat("the microphone is not detected")
+    assert "[TG-06]" in r.reply
+    r = chat("no")
+    assert "escalated" in r.actions
+    esc = chat.state.escalations[-1]
+    assert esc["tried"] == ["TG-06"]
+    # The issue is closed and the assistant moves on to the next setup step.
+    assert chat.state.issue is None
+    assert chat.state.pending == "speed"
