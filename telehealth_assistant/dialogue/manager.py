@@ -23,11 +23,27 @@ URGENT_RE = re.compile(r"\b(chest pain|emergency|bleeding|cannot breathe|can not
 
 @dataclass
 class TurnResult:
+    """Outcome of one turn.
+
+    ``intent`` is the intent the policy acted on, after ``_contextualize``.
+    ``confidence`` and ``nlu_intent`` are what the classifier itself returned.
+    The two can differ: a bare visit code such as ``TH-4821`` is classified
+    ``unknown`` with confidence 0.0, then relabelled ``provide_info`` because it
+    carries an entity. A relabelled turn can therefore show a confidence below
+    the 0.40 threshold, or 0.0.
+    """
+
     reply: str
     intent: str
     confidence: float
     entities: dict = field(default_factory=dict)
     actions: list[str] = field(default_factory=list)
+    nlu_intent: str = ""
+
+    @property
+    def relabelled(self) -> bool:
+        """True when the dialogue context changed the classifier's intent."""
+        return bool(self.nlu_intent) and self.nlu_intent != self.intent
 
 
 class _Turn:
@@ -91,7 +107,8 @@ class DialogueManager:
         reply = "\n\n".join(turn.parts) or self._reprompt(state)
         state.remember("user", text, intent)
         state.remember("assistant", reply)
-        return TurnResult(reply, intent, round(pred.confidence, 3), ents.as_dict(), turn.actions)
+        return TurnResult(reply, intent, round(pred.confidence, 3), ents.as_dict(), turn.actions,
+                          nlu_intent=pred.intent)
 
     def summary(self, state: DialogueState) -> dict:
         device = state.slots.get("device_type")
@@ -112,7 +129,17 @@ class DialogueManager:
 
     # ------------------------------------------------------------------ NLU post-processing
     def _contextualize(self, state: DialogueState, intent: str, ents: Entities) -> str:
-        """Re-interpret short/ambiguous replies using the question we just asked."""
+        """Re-interpret short/ambiguous replies using the question we just asked.
+
+        Rules, in order:
+        1. While waiting for a fix outcome (``pending == "resolution"``), a step
+           report or problem report with no step named is read as yes / no.
+        2. While waiting to confirm joining, "yes" means ``join_visit``.
+        3. A "correction" with nothing earlier to correct is plain ``provide_info``.
+        4. A low-information intent (unknown / yes / no / greeting) that carries
+           a slot value (code, device, speed, browser, OS) is ``provide_info``.
+           This is why "TH-4821" alone is ``provide_info`` with confidence 0.0.
+        """
         if state.pending == "resolution":
             if intent == "report_step_done" and not ents.steps:
                 return "affirm"

@@ -48,3 +48,29 @@ def test_context_carried_for_issue_without_device(chat):
     assert "which device" in r.reply.lower()
     r = chat("an iPad")
     assert "[TG-05]" in r.reply
+
+
+def test_bare_visit_code_is_relabelled_provide_info(chat):
+    # The classifier has no intent for a bare code; the dialogue context supplies it.
+    r = chat("TH-4821")
+    assert r.intent == "provide_info"
+    assert r.nlu_intent == "unknown" and r.confidence == 0.0
+    assert r.relabelled
+    assert "visit_validated" in r.actions
+
+
+def test_low_confidence_turn_with_entities_still_acted_on(chat):
+    # UC4 first turn: classifier confidence is below the 0.40 threshold,
+    # but the code and device are still captured.
+    r = chat("TH-4821 on Android")
+    assert r.intent == "provide_info"
+    assert chat.state.slots["visit_code"] == "TH-4821"
+    assert chat.state.slots["device_type"] == "android"
+
+
+def test_confident_turn_is_not_relabelled(chat):
+    chat("TH-4821 laptop")
+    r = chat("what is left?")
+    assert r.intent == r.nlu_intent == "ask_progress"
+    assert not r.relabelled
+
