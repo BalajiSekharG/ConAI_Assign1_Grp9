@@ -107,3 +107,14 @@ def test_speed_counts_as_correction_when_user_says_it_was_wrong(chat):
     r = chat("sorry, I meant 30 mbps not 3")
     assert r.intent == "correction"
     assert {"slot": "speed_mbps", "old": 3.0, "new": 30.0}.items() <= chat.state.corrections[-1].items()
+
+
+def test_device_switch_drops_the_old_os_version(chat):
+    chat("TH-4821 iphone")
+    r = chat("I have ios 12")
+    assert "compatibility_failed" in r.actions
+    chat("sorry, it is my android phone")
+    assert chat.state.slots["device_type"] == "android"
+    assert chat.state.slots["os_version"] is None   # iOS 12 must not be read as Android 12
+    r = chat("it runs android 8")
+    assert "compatibility_failed" in r.actions and "Android 8" in r.reply

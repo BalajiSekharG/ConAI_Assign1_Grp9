@@ -249,6 +249,9 @@ class DialogueManager:
                         "your other progress is kept.")
             if device != "desktop":
                 state.slots["browser"] = state.slots["browser_version"] = None
+            # The OS version described the old device (iOS 12 is not Android 12),
+            # so drop it; the new device's version is checked when the user gives it.
+            state.slots["os_version"] = None
             turn.say(msg)
         else:
             turn.say(f"Great - device set to: {label}.")
