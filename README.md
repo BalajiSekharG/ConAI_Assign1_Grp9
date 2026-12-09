@@ -105,6 +105,20 @@ python scripts/evaluate.py       # intent acc/F1, retrieval Hit@k/MRR, task succ
 
 Phase I results (Python 3.10.12, Linux x86_64, CPU only): intent accuracy 0.848 / macro-F1 0.884 on 46 held-out utterances; retrieval Hit@1 = 1.0 on 16 queries; task success 5/5 core scenarios x 5 repeats; edge cases 4/4; turn latency p50 ~0.17 ms.
 
+## Limitations and Phase II plan
+
+Limitations of Phase I:
+- The intent model is trained on a small synthetic set, so accuracy on real user phrasing may be lower.
+- Entity extraction is rule-based and may miss unusual formats.
+- Device checks (camera, microphone, network) are simulated, not real.
+
+Planned for Phase II:
+- Transformer-based NLU
+- Hybrid dense + BM25 retrieval
+- Real browser camera/microphone checks
+- Voice channel
+- Small user study
+
 ## Configuration (`.env`)
 
 | Variable | Default | Meaning |
