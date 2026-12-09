@@ -532,6 +532,9 @@ class DialogueManager:
 
     def _on_help(self, state, turn):
         turn.say(R.HELP)
+        # Asking for help mid-setup should not lose the question the user was answering.
+        if state.pending:
+            turn.say(self._reprompt(state))
 
     def _on_urgent_symptom(self, state, turn):
         turn.say(R.URGENT)

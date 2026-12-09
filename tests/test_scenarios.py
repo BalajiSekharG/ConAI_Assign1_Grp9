@@ -118,3 +118,19 @@ def test_device_switch_drops_the_old_os_version(chat):
     assert chat.state.slots["os_version"] is None   # iOS 12 must not be read as Android 12
     r = chat("it runs android 8")
     assert "compatibility_failed" in r.actions and "Android 8" in r.reply
+
+
+def test_help_mid_setup_repeats_the_pending_question(chat):
+    chat("TH-4821")
+    assert chat.state.pending == "device_type"
+    r = chat("what can you do")
+    assert r.intent == "help"
+    assert "Which device will you use" in r.reply
+    assert chat.state.pending == "device_type"
+
+
+def test_help_with_nothing_pending_shows_only_help(manager):
+    state = manager.new_state("help-only")
+    r = manager.handle(state, "what can you do")
+    assert r.intent == "help"
+    assert "Which device will you use" not in r.reply
