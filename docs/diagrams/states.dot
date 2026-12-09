@@ -1,10 +1,37 @@
 digraph S {
-  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=10, shape=ellipse, style=filled, fillcolor="#eef3f9"]; edge [fontname="Helvetica", fontsize=9];
-  label="Figure 3. Dialogue state machine (pending question / task phase)"; labelloc=t; fontsize=14;
-  start [shape=point]; vc [label="ASK visit_code"]; dev [label="ASK device_type"]; steps [label="CHECKLIST\n(next step)"]; speed [label="ASK speed"]; res [label="TROUBLESHOOT\n(resolution?)"]; esc [label="ESCALATED\n(SUP ticket)", fillcolor="#fde2e2"]; cj [label="CONFIRM join"]; wr [label="WAITING ROOM", fillcolor="#e8f6ee"]; early [label="READY\n(too early)", fillcolor="#fff4d6"];
-  start -> vc; vc -> vc [label="invalid / not found /\ncancelled / expired"]; vc -> dev [label="valid code"]; dev -> steps [label="device"];
-  steps -> speed [label="next = network"]; speed -> steps [label=">= 1.5 Mbps"]; speed -> res [label="< 1.5 Mbps"];
-  steps -> res [label="problem reported"]; res -> steps [label="yes (mark step)"]; res -> res [label="no (next entry)"]; res -> esc [label="no, attempts >= 2\nor no match"]; esc -> steps;
-  steps -> cj [label="all required done"]; cj -> wr [label="yes + pre-flight ok\n+ in join window"]; cj -> early [label="before window"]; cj -> steps [label="pre-flight fails"];
-  steps -> dev [label="correction: device\n(reset device steps)", style=dashed]; steps -> vc [label="restart", style=dashed];
+  rankdir=TB; nodesep=0.4; ranksep=0.45;
+  fontname="Helvetica"; node [fontname="Helvetica", fontsize=10, shape=ellipse, style=filled, fillcolor="#eef3f9", color="#5b6b82"];
+  edge [fontname="Helvetica", fontsize=9, color="#334155"];
+  label="Figure 3. Dialogue state machine\nStates are values of state.pending / task phase; edges are what the policy does next"; labelloc=t; fontsize=14;
+
+  start [shape=point];
+  vc [label="ASK visit_code\n(pending = visit_code)"];
+  dev [label="ASK device_type\n(pending = device_type)"];
+  steps [label="CHECKLIST\n(next required step)"];
+  speed [label="ASK speed\n(pending = speed)"];
+  res [label="TROUBLESHOOT\n(pending = resolution)"];
+  esc [label="ESCALATED\n(SUP ticket)", fillcolor="#fde2e2"];
+  cj [label="CONFIRM join\n(pending = confirm_join)"];
+  wr [label="WAITING ROOM\n(outcome)", fillcolor="#e8f6ee"];
+  early [label="READY, too early\n(outcome)", fillcolor="#fff4d6"];
+  any [label="Any state:\nurgent phrase -> emergency message\nout-of-scope / help / thanks -> answer\nthen the pending question is asked again\n(state is not changed)", shape=note, fillcolor="#fff7ed"];
+
+  start -> vc;
+  vc -> vc [label="invalid / not found /\ncancelled / expired"];
+  vc -> dev [label="valid code"];
+  dev -> steps [label="device given"];
+  steps -> speed [label="next = network"];
+  speed -> steps [label=">= 1.5 Mbps"];
+  speed -> res [label="< 1.5 Mbps"];
+  steps -> res [label="problem reported"];
+  res -> steps [label="yes (mark step)"];
+  res -> res [label="no (next guide entry)"];
+  res -> esc [label="no after 2 attempts\nor no matching entry"];
+  esc -> steps;
+  steps -> cj [label="all required done"];
+  cj -> wr [label="yes + pre-flight ok\n+ in join window"];
+  cj -> early [label="before join window"];
+  cj -> steps [label="pre-flight fails"];
+  steps -> dev [label="correction: device\n(reset device-specific steps)", style=dashed];
+  steps -> vc [label="restart, or a corrected code\nthat fails validation", style=dashed];
 }

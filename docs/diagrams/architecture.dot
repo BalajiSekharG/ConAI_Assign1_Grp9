@@ -1,14 +1,69 @@
 digraph G {
-  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f9"]; edge [fontname="Helvetica", fontsize=9];
-  label="Figure 1. High-level architecture - Telehealth Setup Assistant (Phase I)"; labelloc=t; fontsize=14;
+  rankdir=TB; newrank=true; compound=true; nodesep=0.25; ranksep=0.45;
+  fontname="Helvetica"; node [fontname="Helvetica", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#eef3f9", color="#5b6b82"];
+  edge [fontname="Helvetica", fontsize=9, color="#334155"];
+  label="Figure 1. High-level architecture (Phase I)\nNumbers (1)-(9) follow one user turn; colours show module ownership"; labelloc=t; fontsize=14;
+
   user [label="Patient / caregiver", shape=oval, fillcolor="#ffffff"];
-  subgraph cluster_if { label="Interface layer (Member 4)"; style="dashed"; ui [label="Web chat UI\n(static/index.html)"]; cli [label="CLI\n(interface/cli.py)"]; api [label="FastAPI REST API\n(interface/api.py)\n/sessions /chat"]; svc [label="AssistantService\n(load state -> handle -> save)"]; }
-  subgraph cluster_nlu { label="NLU (Member 1)"; style="dashed"; pre [label="Preprocessor\nnormalise, contractions,\ntokenise, stem, synonyms"]; intent [label="Hybrid intent classifier\nregex rules + Naive Bayes\n(unknown if conf < 0.40)"]; ent [label="Entity extractor\nvisit code, device, browser,\nOS ver, speed, steps, negation"]; }
-  subgraph cluster_dm { label="Dialogue management (Member 2)"; style="dashed"; dm [label="Dialogue manager\ncontextualise -> slot filling\n-> validation/corrections -> policy", fillcolor="#dbe9fb"]; st [label="Dialogue state\nslots, completed steps,\npending question, issue,\ncorrections, escalations"]; nlg [label="Template NLG\n(responses.py)"]; }
-  subgraph cluster_kb { label="Knowledge & retrieval (Member 3)"; style="dashed"; chk [label="Setup checklist\n(setup_steps.json)"]; ret [label="BM25 retriever + device filter\n+ step boost\n(troubleshooting_guide.json)"]; }
-  subgraph cluster_be { label="Mock backend & persistence (Member 4)"; style="dashed"; vs [label="Mock visit service\n(visits.json, join window)"]; pf [label="Pre-flight device check"]; db [label="SQLite store\nsessions + turns", shape=cylinder]; }
-  user -> ui; user -> cli; ui -> api [label="HTTP JSON"]; api -> svc; cli -> svc;
-  svc -> dm [label="text + state"]; dm -> pre; pre -> intent; pre -> ent; intent -> dm [label="intent, conf"]; ent -> dm [label="entities"];
-  dm -> st [dir=both]; dm -> chk; dm -> ret [label="problem query"]; dm -> vs [label="lookup / join"]; dm -> pf; dm -> nlg; nlg -> svc [label="reply"];
-  svc -> db [label="save state,\nlog turns", dir=both];
+
+  subgraph cluster_if { label="Interface layer - Member 4 (Ramesh)"; style="rounded,dashed"; color="#b45309"; fontcolor="#b45309";
+    ui  [label="Web chat UI\nstatic/index.html", fillcolor="#fdf0dd"];
+    st_ui [label="Streamlit app\nstreamlit_app.py\n(deployed on Streamlit Cloud)", fillcolor="#fdf0dd"];
+    cli [label="CLI\ninterface/cli.py", fillcolor="#fdf0dd"];
+    api [label="FastAPI REST API\ninterface/api.py\nPOST /sessions, POST /chat\n422 if > 2,000 chars, 404 unknown session", fillcolor="#fdf0dd"];
+    svc [label="AssistantService\ninterface/service.py\nload state -> handle -> save", fillcolor="#fdf0dd"];
+    llm [label="GeminiEnhancer (Streamlit only)\nservices/llm_enhancer.py\nrewrites the grounded reply;\nbypassed for urgent turns;\nfalls back to it on any error", fillcolor="#fdf0dd"];
+  }
+
+  subgraph cluster_nlu { label="NLU - Member 1 (Balaji)"; style="rounded,dashed"; color="#1d4ed8"; fontcolor="#1d4ed8";
+    pre    [label="Preprocessor  nlu/preprocess.py\nnormalise, contractions, tokenise,\nstem, synonyms, 500-char limit", fillcolor="#dbe7fb"];
+    intent [label="Hybrid intent classifier\nnlu/intent_classifier.py\nregex rules -> Naive Bayes\n(unknown if conf < 0.40)", fillcolor="#dbe7fb"];
+    ent    [label="Entity extractor  nlu/entities.py\nvisit code, device (+ negated),\nbrowser, versions, speed, steps", fillcolor="#dbe7fb"];
+  }
+
+  subgraph cluster_dm { label="Dialogue management - Member 2 (Suresh)"; style="rounded,dashed"; color="#0f766e"; fontcolor="#0f766e";
+    dm  [label="DialogueManager  dialogue/manager.py\n(a) urgent-phrase safety gate\n(b) contextualise with state.pending\n(c) slot filling, validation, corrections\n(d) rule-based policy", fillcolor="#d5efe9"];
+    st  [label="DialogueState  dialogue/state.py\nslots, completed_steps, pending,\nissue, corrections, escalations,\noutcome, history", fillcolor="#d5efe9"];
+    nlg [label="Template NLG\ndialogue/responses.py", fillcolor="#d5efe9"];
+  }
+
+  subgraph cluster_kb { label="Knowledge & retrieval - Member 3 (Mohitha)"; style="rounded,dashed"; color="#7c3aed"; fontcolor="#7c3aed";
+    chk [label="SetupChecklist\nknowledge/checklist.py", fillcolor="#ece3fb"];
+    ret [label="GuideRetriever (BM25)\nknowledge/retriever.py\ndevice filter, +2.0 step boost,\nexclude tried entries", fillcolor="#ece3fb"];
+  }
+
+  subgraph cluster_be { label="Mock services & persistence - Member 4 (Ramesh)"; style="rounded,dashed"; color="#b45309"; fontcolor="#b45309";
+    vs [label="VisitService\nservices/visit_service.py\nlookup, join window, waiting room", fillcolor="#fdf0dd"];
+    pf [label="Pre-flight check\nservices/device_check.py", fillcolor="#fdf0dd"];
+    db [label="SQLite SessionStore\nstorage/session_store.py\nsessions + turns", shape=cylinder, fillcolor="#fdf0dd"];
+  }
+
+  subgraph cluster_data { label="Synthetic data (data/*.json)"; style="rounded,dotted"; color="#64748b"; fontcolor="#64748b";
+    d_int [label="intents.json", shape=note, fillcolor="#f8fafc"];
+    d_steps [label="setup_steps.json", shape=note, fillcolor="#f8fafc"];
+    d_guide [label="troubleshooting_guide.json", shape=note, fillcolor="#f8fafc"];
+    d_visits [label="visits.json", shape=note, fillcolor="#f8fafc"];
+  }
+  gemini [label="Google Gemini API\n(external, optional)", shape=component, fillcolor="#ffffff", style="filled,dashed"];
+
+  user -> ui; user -> st_ui; user -> cli;
+  ui -> api [label="(1) HTTP JSON"]; api -> svc; cli -> svc; st_ui -> svc;
+  svc -> db [label="(2) load state", dir=both];
+  svc -> dm [label="(3) text + state"];
+  dm -> pre [label="(4)"]; pre -> intent; pre -> ent;
+  intent -> dm [label="intent, confidence"]; ent -> dm [label="entities"];
+  dm -> st [dir=both, label="(5) read / update"];
+  dm -> chk [label="(6) next step"]; dm -> ret [label="(6) problem query"];
+  dm -> vs [label="(6) lookup / join"]; dm -> pf [label="(6) pre-flight"];
+  dm -> nlg [label="(7)"]; nlg -> svc [label="(8) reply + actions"];
+  svc -> db [label="(9) save state, log turns", style=bold];
+  st_ui -> llm [label="Streamlit LLM mode", style=dashed]; llm -> gemini [style=dashed, label="HTTPS"];
+  intent -> d_int [style=dotted, arrowhead=none]; chk -> d_steps [style=dotted, arrowhead=none];
+  ret -> d_guide [style=dotted, arrowhead=none]; vs -> d_visits [style=dotted, arrowhead=none];
+
+  {rank=same; ui; st_ui; cli}
+  {rank=same; api; llm}
+  {rank=same; pre; chk; vs}
+  {rank=same; intent; ent; ret; pf}
+  {rank=same; d_int; d_steps; d_guide; d_visits}
 }

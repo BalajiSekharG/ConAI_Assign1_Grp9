@@ -106,41 +106,86 @@ Negative/edge scenarios: **EC1** empty and gibberish input, **EC2** cancelled / 
 
 ![Architecture](diagrams/architecture.png)
 
-The system is a modular pipeline. Each interface (web UI via REST, CLI) calls `AssistantService`, which loads the session's `DialogueState` from SQLite, calls `DialogueManager.handle()` and saves the new state and the turn log. The dialogue manager calls the NLU components, consults the checklist and retriever, calls the mock visit and pre-flight services, and renders a template response.
+The system is a layered, modular pipeline; each box in Figure 1 is a Python module, and its colour shows which member owns it.
+
+- **Interfaces (3 front ends, 1 service).** The web chat UI talks to the FastAPI REST API; the CLI and the Streamlit app call `AssistantService` directly. All three therefore share one code path: `AssistantService.chat()` loads the session's `DialogueState` from SQLite, calls `DialogueManager.handle()`, then saves the new state and logs both turns.
+- **Dialogue management (the core).** `DialogueManager.handle()` first runs an **urgent-phrase safety gate**, then calls the NLU, re-reads the intent in context using `state.pending`, fills and validates slots, and runs the rule-based policy. The policy consults the checklist and the BM25 retriever, and calls the mock visit and pre-flight services. Replies are rendered from templates, so every instruction comes from curated data.
+- **Optional LLM layer (Streamlit only).** In the Streamlit app's default mode, `GeminiEnhancer` rewrites the grounded template reply into friendlier wording, given the dialogue state as context. It never changes the state, is skipped for urgent turns, and falls back to the template reply when no API key is set or the call fails. The REST API, web UI and CLI are fully deterministic and work offline.
+- **Data.** All knowledge is synthetic JSON in `data/` (intents, setup steps, troubleshooting guide, visits); runtime state lives in SQLite (`sessions`, `turns`).
+
+<div style="break-inside: avoid; page-break-inside: avoid" markdown="1">
 
 ### 3.2 User-to-response pipeline
 
 ![Pipeline](diagrams/pipeline.png)
 
+</div>
+
+**One turn traced through the pipeline.** The table follows a real turn (fresh session, `pending = visit_code`) through each stage; the values are the actual outputs of the code.
+
+| Stage (Figure 2) | Data at this stage |
+|---|---|
+| 1. User message | `"TH-4821, I'm on my laptop with Chrome"` |
+| 3. Preprocess | `"th-4821, i am on my laptop with chrome"`, tokens `[th-4821, i, am, on, my, laptop, with, chrome]` |
+| 4. NLU | Naive Bayes intent `correction` (0.99); entities `{visit_code: TH-4821, device_type: desktop, browser: chrome}` |
+| 5. Safety gate | no urgent phrase, continue |
+| 6. Contextualise | not a correction of earlier values (nothing was set yet) and it carries new entities, so it is re-labelled `provide_info`; `TurnResult.nlu_intent` keeps `correction` for debugging |
+| 7. Slot filling and validation | `VisitService.lookup("TH-4821")` returns a joinable visit, so step `visit_code` is done; device set to desktop; Chrome passes the compatibility check, so step `app` is done |
+| 8. Policy | next required step is `network`, so `pending = speed` |
+| 9. Response | visit details, device confirmation, checklist (2/7 required done) and the speed-test instruction; actions `[visit_validated]` |
+| 11. Save | state JSON written to `sessions`; user and assistant turns appended to `turns` |
+
+This example also shows why stage 6 exists: the classifier alone would have treated the user's first message as a correction.
+
+<div style="break-inside: avoid; page-break-inside: avoid" markdown="1">
+
 ### 3.3 Dialogue state machine
 
 ![State machine](diagrams/states.png)
 
-### 3.4 Component responsibilities and data stores
+</div>
+
+### 3.4 Error handling and safety
+
+| Situation | Where it is handled | Behaviour |
+|---|---|---|
+| Message over 2,000 characters | `interface/api.py` (Pydantic `max_length`) | HTTP 422; nothing reaches the dialogue manager |
+| Unknown session id | `interface/api.py` | HTTP 404 with a hint to call `POST /sessions` |
+| Unexpected exception | `interface/api.py` exception handler | HTTP 500 with a safe generic message; details only in the server log |
+| Empty input / input over 500 characters | `nlu/preprocess.py`, `DialogueManager.handle()` | Empty: the pending question is asked again. Long: truncated, and the user is told |
+| Urgent medical phrase | `DialogueManager.handle()` safety gate (`URGENT_RE`) | Emergency message on every turn, before intent handling; setup state untouched; Gemini rewriting bypassed |
+| Out-of-scope request (dose, diagnosis, billing) | Intent `out_of_scope` | Polite refusal, then the pending question is repeated |
+| Invalid / unknown / cancelled / expired visit code | `VisitService.lookup()` + `_set_visit_code()` | Specific reason; same question kept; after 3 failures the user is pointed to guide entry TG-12 |
+| Unrecognised input | `_on_unknown()` | Re-prompt; after 2 in a row, a menu of example commands |
+| Gemini timeout, HTTP error or missing key | `GeminiEnhancer.enhance()` | Falls back to the deterministic template reply; the reason is shown in the debug panel |
+
+### 3.5 Component responsibilities and data stores
 
 | Component | File(s) | Responsibility |
 |---|---|---|
 | Preprocessor | `nlu/preprocess.py` | Unicode normalisation, lower-casing, contraction expansion, tokenisation, light stemming, synonym canonicalisation (e.g. *webcam -> camera*, *mic -> microphone*), 500-char truncation |
 | Intent classifier | `nlu/intent_classifier.py` | High-precision regex rules (corrections, yes/no, greetings, out-of-scope/urgent) then multinomial Naive Bayes (unigrams + bigrams + negation flag, Laplace alpha = 0.5); `unknown` below 0.40 confidence |
-| Entity extractor | `nlu/entities.py` | Visit code (`TH-1234`, `th 1234`, bare digits when expected), invalid codes, device + negated device, browser + version, OS version, speed (Mbps/Kbps), step mentions |
+| Entity extractor | `nlu/entities.py` | Visit code (`TH-1234`, `th 1234`, bare digits when expected), invalid codes, device + negated device, browser + version, OS version, speed in Mbps, step mentions |
 | Dialogue state | `dialogue/state.py` | Slots, completed steps, pending question, active issue + tried guide IDs, corrections, escalations, counters, outcome, recent history; JSON-serialisable |
-| Dialogue manager | `dialogue/manager.py` | Contextualisation, slot filling, validation, correction handling, intent policy, escalation, join gating |
+| Dialogue manager | `dialogue/manager.py` | Urgent-phrase safety gate, contextualisation, slot filling, validation, correction handling, intent policy, escalation, join gating |
 | Response templates | `dialogue/responses.py` | Deterministic NLG (checklists, next-step instructions, fix steps with citation) |
 | Checklist | `knowledge/checklist.py` + `data/setup_steps.json` | 8 steps with device-specific instructions, progress and next-step selection |
 | Retriever | `knowledge/retriever.py` + `data/troubleshooting_guide.json` | BM25 (k1 = 1.5, b = 0.75) with title/keyword field boosting, device filter and +2.0 step boost |
 | Visit service | `services/visit_service.py` + `data/visits.json` | Synthetic schedule (relative times), status/join-window checks, simulated waiting-room link |
 | Pre-flight check | `services/device_check.py` | Browser/OS compatibility, speed threshold, camera/mic state |
+| LLM enhancer (optional) | `services/llm_enhancer.py` | Streamlit only: rewrites the grounded reply with Gemini (`gemini-2.5-flash`, temperature 0.3, 12 s timeout); safety bypass and deterministic fallback |
 | Session store | `storage/session_store.py` | SQLite tables `sessions(session_id, state_json, updated_at)` and `turns(id, session_id, role, text, intent, confidence, created_at)` |
-| Interfaces | `interface/api.py`, `cli.py`, `static/index.html`, `streamlit_app.py` | FastAPI REST, browser chat with live checklist sidebar, Streamlit chat app, terminal chat |
+| Interfaces | `interface/service.py`, `api.py`, `cli.py`, `static/index.html`, `streamlit_app.py` | `AssistantService` (shared load-handle-save path), FastAPI REST, browser chat with live checklist sidebar, Streamlit chat app, terminal chat |
 
-### 3.5 Module interfaces
+### 3.6 Module interfaces
 
 | Module (owner) | Public interface | Input -> output |
 |---|---|---|
 | NLU (Balaji) | `preprocess(text, max_chars=500)`; `HybridIntentClassifier.predict(text)`; `EntityExtractor.extract(text, expected_slot)` | raw text -> `Preprocessed` tokens; `IntentPrediction(intent, confidence, source)`; `Entities` (visit code, device, browser, versions, speed, steps) |
-| Dialogue (Suresh) | `DialogueManager.handle(state, text)`; `DialogueManager.summary(state)`; `DialogueState.to_dict()/from_dict()` | current state + user text -> `TurnResult(reply, intent, confidence, entities, actions)` and updated state |
+| Dialogue (Suresh) | `DialogueManager.handle(state, text)`; `DialogueManager.summary(state)`; `DialogueState.to_dict()/from_dict()` | current state + user text -> `TurnResult(reply, intent, confidence, entities, actions, nlu_intent)` and the updated state (`intent` is what the policy acted on; `nlu_intent` is the raw classifier output) |
 | Knowledge (Mohitha) | `SetupChecklist.steps_for(device)`, `.next_step(device, completed)`, `.progress(device, completed)`; `GuideRetriever.search(query, device, top_k, exclude, prefer_steps)` | device + completed steps -> next `Step` / progress; query -> ranked `RetrievalHit(entry, score)` |
 | Services & storage (Ramesh) | `VisitService.lookup(code)`, `.join(code, session_id)`; `run_preflight(...)`; `SessionStore.load/save/log_turn/transcript` | code -> `VisitLookup` / `JoinResult`; device facts -> `CheckResult` list; session ID <-> JSON state in SQLite |
+| LLM enhancer (Ramesh) | `GeminiEnhancer.enhance(user_message, result, summary, history)` | `TurnResult` + state summary -> `EnhancementResult(reply, engine, model, fallback_reason)`; `engine` is `llm` or `rule_based` |
 | Interfaces (Ramesh) | `AssistantService.start_session()`, `.chat(session_id, message)`; REST `POST /sessions`, `POST /chat`, `GET /sessions/{id}`, `GET /sessions/{id}/transcript`; CLI; Streamlit app (`streamlit run streamlit_app.py`) | HTTP / terminal text -> JSON reply with intent, confidence and state summary |
 
 ## 4. Technology Decisions and Justification
@@ -152,29 +197,33 @@ The system is a modular pipeline. Each interface (web UI via REST, CLI) calls `A
 | **Explicit frame-based dialogue state + hand-written policy** | End-to-end neural/LLM dialogue | The task has hard constraints (cannot join before steps are done, join window, escalation rule) that must be guaranteed and auditable in a healthcare-adjacent setting. |
 | **BM25 retrieval with citations** | Dense embeddings, LLM RAG | Guide is small and keyword-rich; BM25 is deterministic, needs no model download, and lets us cite the exact entry. Dense/hybrid retrieval is a Phase II comparison. |
 | **Template NLG** | LLM generation | No hallucination risk; every instruction comes from the curated guide or checklist. |
-| **FastAPI + static HTML/JS UI + Streamlit UI + CLI** | Flask, Gradio | FastAPI gives typed request validation (e.g. 422 for > 2000-char payloads) and auto Swagger docs; a dependency-free static UI keeps the install small. |
+| **Optional Gemini rewrite, Streamlit only** (`gemini-2.5-flash` over REST with `httpx`) | Always-on LLM generation, local LLM | Friendlier wording for the public demo while keeping the deterministic core as the source of truth: the LLM sees only the grounded reply and state summary, cannot change the state, is bypassed for urgent turns and falls back on any error. Keeps the core runnable offline and testable. |
+| **Urgent-phrase check before the classifier** | Rely on the `out_of_scope` intent | Safety must not depend on a statistical classifier that can be wrong; a keyword gate is cheap, deterministic and deliberately over-triggers. |
+| **FastAPI + static HTML/JS UI + Streamlit UI + CLI** | Flask, Gradio | FastAPI gives typed request validation (e.g. 422 for > 2000-char payloads) and auto Swagger docs; a dependency-free static UI keeps the install small; Streamlit gives a free public deployment (Streamlit Community Cloud) for the demo; the CLI with `--debug` shows NLU and state per turn. All four share `AssistantService`, so behaviour is identical. |
 | **SQLite persistence** | Redis, in-memory dict | Zero-configuration, file-based, survives restarts, enables transcripts for evaluation. |
 | **Mock services with relative time** | Real scheduling API | Required by the brief (no real external actions); relative offsets keep the demo working at any time; tests inject a fixed clock. |
 
 ## 5. Dialogue-State Design
 
 ```text
-DialogueState
-  session_id, turn_count
+DialogueState                      (dialogue/state.py; saved as JSON in SQLite after every turn)
+  session_id, turn
   slots:            visit_code, device_type, browser, browser_version, os_version, speed_mbps
-  visit:            {code, provider, department, start, status}          # result of lookup
+  visit:            {code, provider, department, start, status}       # result of the visit lookup
   completed_steps:  ordered list of step ids  (visit_code, network, app, camera, microphone,
                                                av_test, consent, location[optional])
-  pending:          slot / question the assistant is waiting for
-                    (visit_code | device_type | speed | resolution | confirm_join)
+  pending:          question the assistant is waiting on
+                    (visit_code | device_type | speed | resolution | confirm_join | None)
   last_suggested_step, checklist_shown
-  active_issue:     {query, step, tried:[TG-ids], attempts}
-  corrections:      [{slot, old, new, turn}]
+  issue:            {query, prefer:[step ids], tried:[TG ids], related_step, mark_on_fix}
+  corrections:      [{turn, slot, old, new}]
   escalations:      [{ticket, issue, tried, device, visit_code}]
   invalid_code_attempts, unknown_streak
-  outcome:          null | {type: waiting_room|ready_too_early, url, queue_position}
-  history:          last N (user, assistant, intent) triples
+  outcome:          None | {status: waiting_room | ready_too_early, waiting_room_url, queue_position, visit_code}
+  history:          last 20 {role, text, intent} entries
 ```
+
+**Safety first.** Before any of the steps below, every message is checked for urgent phrases (*chest pain, bleeding, cannot breathe, heart attack, ...*). A match produces the emergency message, leaves the setup state untouched and repeats the pending question, whatever intent the classifier predicted.
 
 **How context is carried.** (1) The `pending` field tells the NLU what is expected, so short replies are interpreted in context: `4821` becomes a visit code when `pending = visit_code`, `20` becomes a speed when `pending = speed`, and "yes/no" are routed to the troubleshooting outcome when `pending = resolution` or to joining when `pending = confirm_join`. (2) Low-confidence intents that carry entities are re-labelled `provide_info`. (3) "My camera is not working" before a device is known is stored as the active issue; once the device arrives, the retriever answers it for that device (test `test_context_carried_for_issue_without_device`).
 
@@ -216,6 +265,12 @@ DialogueState
 
 ![CLI](screenshots/08_cli_demo.png)
 *Figure 11. CLI with `--debug` showing intent, entities and state per turn.*
+
+![Prayogshala 1](../Videos/Prayogshala_1.png)
+*Figure 11c. CLI run on the Prayogshala remote lab (JupyterLab terminal, `python -m telehealth_assistant --debug`): visit code TH-4821 validated, laptop and Chrome detected, setup checklist shown and internet check passed.*
+
+![Prayogshala 2](../Videos/Prayogshala_2.png)
+*Figure 11d. CLI run on the Prayogshala remote lab (continued): camera, microphone, audio/video test and consent steps marked done (7/7 required), pre-flight check passed and simulated waiting room joined.*
 
 ![Streamlit](screenshots/11_streamlit_ui.png)
 *Figure 11b. Streamlit UI (`streamlit run streamlit_app.py`, deployed at https://conv-ai-assign1-grp9.streamlit.app/) calling the same `AssistantService`: checklist sidebar and troubleshooting with citation.*

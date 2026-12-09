@@ -1,12 +1,30 @@
 digraph P {
-  rankdir=TB; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef3f9"]; edge [fontname="Helvetica", fontsize=9];
-  label="Figure 2. User-to-response pipeline (one turn)"; labelloc=t; fontsize=14;
-  a [label="1. User message (UI / CLI / API)"]; b [label="2. Load DialogueState from SQLite by session_id"];
-  c [label="3. Preprocess: empty? truncate > 500 chars, normalise"]; d [label="4. Intent (rules -> NB) + entities (expected_slot = state.pending)"];
-  e [label="5. Contextualise: 'yes/no' after a fix or join question;\nentities with low-confidence intent -> provide_info"];
-  f [label="6. Slot filling & validation: visit code lookup, device change\n(reset device-specific steps), browser/OS compatibility, speed threshold"];
-  g [label="7. Intent policy: advance checklist | troubleshoot (BM25, cite TG-xx)\n| escalate (SUP ticket) | progress | join (pre-flight + visit window)"];
-  h [label="8. Template response + actions"]; i [label="9. Save state, log user/assistant turns, return JSON"];
-  a->b->c->d->e->f->g->h->i;
-  c -> h [label="empty input -> re-prompt", style=dashed];
+  rankdir=TB; nodesep=0.3; ranksep=0.32;
+  fontname="Helvetica"; node [fontname="Helvetica", fontsize=10.5, shape=box, style="rounded,filled", fillcolor="#eef3f9", color="#5b6b82"];
+  edge [fontname="Helvetica", fontsize=9, color="#334155"];
+  label="Figure 2. User-to-response pipeline for one turn (AssistantService.chat -> DialogueManager.handle)"; labelloc=t; fontsize=14;
+
+  a [label="1. User message  (web UI -> REST, Streamlit, or CLI)"];
+  a0 [label="Rejected by the API: 422 if > 2,000 chars,\n404 if the session id is unknown", fillcolor="#fde2e2"];
+  b [label="2. Load DialogueState from SQLite by session_id"];
+  c [label="3. Preprocess: empty check, truncate to 500 chars, normalise,\nexpand contractions, tokenise, stem, map synonyms"];
+  c0 [label="Empty input -> re-prompt the pending question", fillcolor="#fff4d6"];
+  d [label="4. NLU: intent (regex rules, then Naive Bayes) +\nentities (expected_slot = state.pending)"];
+  s [label="5. Safety gate: urgent phrase?  (chest pain, bleeding, cannot breathe, ...)", fillcolor="#fde2e2"];
+  s1 [label="Emergency message; setup state left untouched;\npending question asked again", fillcolor="#fde2e2"];
+  e [label="6. Contextualise: yes/no read against pending (fix worked? join now?);\nlow-confidence intent with entities -> provide_info"];
+  f [label="7. Slot filling & validation: visit-code lookup, device change\n(reset device-specific steps), browser/OS compatibility, speed threshold"];
+  g [label="8. Rule-based policy: advance checklist | troubleshoot (BM25, cite TG-xx)\n| escalate (SUP ticket) | progress | join (pre-flight + join window)"];
+  h [label="9. Template response + actions  (TurnResult)"];
+  l [label="10. Streamlit LLM mode only: Gemini rewrites the reply from the\ngrounded state; skipped for urgent turns; on error the template reply is used", style="rounded,filled,dashed", fillcolor="#f8fafc"];
+  i [label="11. Save state, log user and assistant turns, return reply + state"];
+
+  a -> b -> c -> d -> s;
+  s -> e [label="no"]; e -> f -> g -> h -> l -> i;
+  s -> s1 [label="yes"]; s1 -> h;
+  a -> a0 [style=dashed, label="invalid request"];
+  c -> c0 [style=dashed]; c0 -> i [style=dashed];
+  {rank=same; a; a0}
+  {rank=same; c; c0}
+  {rank=same; s; s1}
 }
