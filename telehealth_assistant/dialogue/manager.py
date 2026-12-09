@@ -18,7 +18,12 @@ from ..services.device_check import browser_problem, os_problem
 from . import responses as R
 from .state import DialogueState
 
-URGENT_RE = re.compile(r"\b(chest pain|emergency|bleeding|cannot breathe|can not breathe|unconscious|suicid\w*)\b")
+# Checked on every turn, before the classifier's intent is used. Text is already
+# normalised, so "can't" arrives as "cannot".
+URGENT_RE = re.compile(
+    r"\b(chest pains?|emergency|bleeding|cannot breathe|can not breathe|(trouble|difficulty) breathing|"
+    r"short of breath|heart attack|stroke|seizure|overdos\w*|unconscious|passed out|fainted|"
+    r"suicid\w*|kill myself|self harm)\b")
 
 
 @dataclass
@@ -90,14 +95,18 @@ class DialogueManager:
 
         pred = self.classifier.predict(pre.normalized)
         ents = self.extractor.extract(pre.normalized, expected_slot=state.pending)
-        intent = self._contextualize(state, pred.intent, ents)
+        # Safety first: an urgent phrase overrides whatever the classifier said, and
+        # its entities are not applied, so the setup state is left exactly as it was.
+        urgent = bool(URGENT_RE.search(pre.normalized))
+        intent = "urgent_symptom" if urgent else self._contextualize(state, pred.intent, ents)
         turn = _Turn(pre.normalized, ents)
         if pre.truncated:
             turn.say(f"(Your message was long, so I only read the first {self.settings.max_input_chars} characters.)")
 
-        if state.pending == "resolution" and intent not in {"affirm", "deny", "report_problem"}:
-            state.pending, state.issue = None, None
-        self._apply_entities(state, turn, intent)
+        if not urgent:
+            if state.pending == "resolution" and intent not in {"affirm", "deny", "report_problem"}:
+                state.pending, state.issue = None, None
+            self._apply_entities(state, turn, intent)
 
         handler = getattr(self, f"_on_{intent}", self._on_unknown)
         handler(state, turn)
@@ -513,8 +522,14 @@ class DialogueManager:
     def _on_help(self, state, turn):
         turn.say(R.HELP)
 
+    def _on_urgent_symptom(self, state, turn):
+        turn.say(R.URGENT)
+        turn.actions.append("urgent")
+        if state.pending:
+            turn.say(self._reprompt(state))
+
     def _on_out_of_scope(self, state, turn):
-        turn.say(R.URGENT if URGENT_RE.search(turn.text) else R.OUT_OF_SCOPE)
+        turn.say(R.OUT_OF_SCOPE)
         turn.actions.append("out_of_scope")
         if state.pending:
             turn.say(self._reprompt(state))

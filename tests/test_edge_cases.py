@@ -42,6 +42,37 @@ def test_urgent_medical_input(chat):
     assert "emergency" in r.reply
 
 
+@pytest.mark.parametrize("text", [
+    "I am bleeding a lot",          # was classified as a correction
+    "I can't breathe",              # was routed to device troubleshooting
+    "this is an emergency",
+    "I think I'm having a heart attack",
+    "my dad fainted",
+])
+def test_urgent_phrase_overrides_classifier(chat, text):
+    r = chat(text)
+    assert r.intent == "urgent_symptom"
+    assert "call your local emergency number" in r.reply
+    assert "urgent" in r.actions
+
+
+def test_urgent_turn_leaves_setup_state_untouched(chat):
+    chat("TH-4821")
+    before = (dict(chat.state.slots), list(chat.state.completed_steps), chat.state.pending)
+    r = chat("I can't breathe and my camera is not working on my phone")
+    assert r.intent == "urgent_symptom"
+    assert (chat.state.slots, chat.state.completed_steps, chat.state.pending) == before
+    # The pending question is asked again so the user can carry on afterwards.
+    assert r.reply.startswith("If this is a medical emergency")
+    assert "Which device will you use" in r.reply
+
+
+def test_non_urgent_medical_question_is_still_declined(chat):
+    r = chat("what dose of paracetamol should I take?")
+    assert r.intent == "out_of_scope"
+    assert "emergency number" not in r.reply
+
+
 def test_restart_clears_state(chat):
     chat("TH-4821 laptop")
     chat("start over")
