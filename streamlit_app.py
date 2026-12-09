@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import html
 import os
+import tempfile
+from pathlib import Path
 
 import streamlit as st
 
 from telehealth_assistant.interface.service import AssistantService
 from telehealth_assistant.services import DEFAULT_GEMINI_MODEL, EnhancementResult, GeminiEnhancer
+from telehealth_assistant.storage import SessionStore
 
 MAX_MESSAGE_CHARS = 2000
 MODE_LLM = "LLM-enhanced (Gemini)"
@@ -122,7 +125,11 @@ def _e(value) -> str:
 
 @st.cache_resource
 def get_service() -> AssistantService:
-    return AssistantService()
+    # Keep Streamlit sessions out of the repo: runtime/sessions.db is tracked in git, and on
+    # Streamlit Cloud a redeploy restores that file under the open connection, after which
+    # every write fails. TELEHEALTH_DB_PATH still overrides this.
+    db_path = os.environ.get("TELEHEALTH_DB_PATH") or str(Path(tempfile.gettempdir()) / "telehealth_streamlit.db")
+    return AssistantService(store=SessionStore(db_path))
 
 
 def _get_secret(name: str) -> str:
