@@ -192,13 +192,19 @@ class DialogueManager:
         if e.browser or e.browser_version is not None or e.os_version is not None:
             self._check_compatibility(state, turn)
         if e.speed_mbps is not None:
-            self._set_speed(state, turn, e.speed_mbps)
+            self._set_speed(state, turn, e.speed_mbps, correcting=intent == "correction")
 
-    def _record_change(self, state: DialogueState, turn: _Turn, slot: str, value) -> object:
+    def _record_change(self, state: DialogueState, turn: _Turn, slot: str, value, *, log: bool = True) -> object:
+        """Set a slot and return its old value.
+
+        A changed value is logged in ``state.corrections`` unless ``log`` is False,
+        which is for values that change for real rather than because the user
+        misspoke, such as a new speed-test result.
+        """
         old = state.slots[slot]
         state.slots[slot] = value
         turn.slot_changed = True
-        if old is not None and old != value:
+        if log and old is not None and old != value:
             state.corrections.append({"turn": state.turn, "slot": slot, "old": old, "new": value})
             turn.actions.append(f"correct_{slot}")
         return old
@@ -263,8 +269,10 @@ class DialogueManager:
                 msg += " - marked 'open a supported browser' as done"
             turn.say(msg + ".")
 
-    def _set_speed(self, state: DialogueState, turn: _Turn, speed: float) -> None:
-        self._record_change(state, turn, "speed_mbps", speed)
+    def _set_speed(self, state: DialogueState, turn: _Turn, speed: float, correcting: bool = False) -> None:
+        # Running the speed test again gives a new measurement, not a correction;
+        # it only counts as one when the user says the earlier figure was wrong.
+        self._record_change(state, turn, "speed_mbps", speed, log=correcting)
         turn.speed_handled = True
         minimum = self.settings.min_speed_mbps
         if state.pending == "speed":

@@ -89,3 +89,21 @@ def test_escalates_after_one_attempt_when_guide_has_no_other_entry(chat):
     # The issue is closed and the assistant moves on to the next setup step.
     assert chat.state.issue is None
     assert chat.state.pending == "speed"
+
+
+def test_speed_retest_is_not_logged_as_a_correction(chat):
+    chat("TH-4821 iphone")
+    chat("my speed is 0.6 mbps")
+    r = chat("retested, now 25 mbps")
+    assert chat.state.slots["speed_mbps"] == 25.0
+    assert "network" in chat.state.completed_steps
+    assert not any(c["slot"] == "speed_mbps" for c in chat.state.corrections)
+    assert "correct_speed_mbps" not in r.actions
+
+
+def test_speed_counts_as_correction_when_user_says_it_was_wrong(chat):
+    chat("TH-4821 iphone")
+    chat("my speed is 3 mbps")
+    r = chat("sorry, I meant 30 mbps not 3")
+    assert r.intent == "correction"
+    assert {"slot": "speed_mbps", "old": 3.0, "new": 30.0}.items() <= chat.state.corrections[-1].items()
