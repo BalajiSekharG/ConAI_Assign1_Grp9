@@ -460,7 +460,7 @@ Upsert on save, a thread lock for concurrent API requests, and a transcript per 
 </ul>
 <p><strong>Testing and evaluation:</strong></p>
 <ul>
-<li><strong>pytest - 64 tests</strong>: unit tests per module, 5 scenario tests (UC1-UC5), edge tests (empty, gibberish, long input, cancelled/expired codes, old iOS, early join, urgent medical input, restart), API tests with FastAPI <code>TestClient</code>.</li>
+<li><strong>pytest - 86 tests</strong>: unit tests per module, 5 scenario tests (UC1-UC5), edge tests (empty, gibberish, long input, cancelled/expired codes, old iOS, early join, urgent medical input, restart), API tests with FastAPI <code>TestClient</code>.</li>
 <li><strong>Fixed simulated clock</strong> in tests -&gt; reproducible results.</li>
 <li><strong>Metrics</strong> (<code>scripts/evaluate.py</code>): task success rate, edge pass rate, average turns, latency p50/p95 (measured with <code>time.perf_counter()</code>), plus intent and retrieval metrics.</li>
 </ul>
@@ -475,7 +475,7 @@ Upsert on save, a thread lock for concurrent API requests, and a transcript per 
 <blockquote>
 <p>"I am P Ramesh Yadav, BITS ID 2025AA05964. My module is the backend, persistence, interfaces and testing. The visit service simulates the clinic schedule and join window; the pre-flight check verifies compatibility, speed, camera and microphone before joining. Here, joining is blocked until the required steps are done; after completing them, the pre-flight check passes and the user is placed in the simulated waiting room - this is the actionable outcome.</p>
 <p>Every turn is stored in SQLite, and the same service powers the REST API, the web UI and the CLI. Here is the Swagger page and the transcript endpoint. For negative cases: empty input, gibberish, cancelled and expired codes, and medical questions are all handled without crashing.</p>
-<p>Our test suite has <strong>64 tests, all passing</strong>. Task success is 100 % across 5 scenarios repeated 5 times, edge cases pass 4 out of 4, and median turn latency is below 1 millisecond on a CPU."</p>
+<p>Our test suite has <strong>86 tests, all passing</strong>. Task success is 100 % across 5 scenarios repeated 5 times, edge cases pass 4 out of 4, and median turn latency is below 1 millisecond on a CPU."</p>
 </blockquote>
 <h3>5.4 Likely questions</h3>
 <table>

@@ -292,7 +292,7 @@ Upsert on save, a thread lock for concurrent API requests, and a transcript per 
 
 **Testing and evaluation:**
 
-- **pytest - 64 tests**: unit tests per module, 5 scenario tests (UC1-UC5), edge tests (empty, gibberish, long input, cancelled/expired codes, old iOS, early join, urgent medical input, restart), API tests with FastAPI `TestClient`.
+- **pytest - 86 tests**: unit tests per module, 5 scenario tests (UC1-UC5), edge tests (empty, gibberish, long input, cancelled/expired codes, old iOS, early join, urgent medical input, restart), API tests with FastAPI `TestClient`.
 - **Fixed simulated clock** in tests -> reproducible results.
 - **Metrics** (`scripts/evaluate.py`): task success rate, edge pass rate, average turns, latency p50/p95 (measured with `time.perf_counter()`), plus intent and retrieval metrics.
 
@@ -309,7 +309,7 @@ Upsert on save, a thread lock for concurrent API requests, and a transcript per 
 >
 > Every turn is stored in SQLite, and the same service powers the REST API, the web UI and the CLI. Here is the Swagger page and the transcript endpoint. For negative cases: empty input, gibberish, cancelled and expired codes, and medical questions are all handled without crashing.
 >
-> Our test suite has **64 tests, all passing**. Task success is 100 % across 5 scenarios repeated 5 times, edge cases pass 4 out of 4, and median turn latency is below 1 millisecond on a CPU."
+> Our test suite has **86 tests, all passing**. Task success is 100 % across 5 scenarios repeated 5 times, edge cases pass 4 out of 4, and median turn latency is below 1 millisecond on a CPU."
 
 ### 5.4 Likely questions
 

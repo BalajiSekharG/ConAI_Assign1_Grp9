@@ -31,7 +31,7 @@
 
 ## Abstract
 
-Patients often miss the start of a telehealth consultation because of device problems: a camera that is blocked by a permission setting, a microphone that is not selected, an outdated browser or a slow connection. We built a task-oriented conversational assistant that walks a patient or caregiver through a device-specific setup checklist, remembers which steps are already done across turns, troubleshoots problems using a (synthetic) sample troubleshooting guide with cited sources, raises a simulated support ticket when the guide does not help, and finally places the user in a simulated waiting room once all required steps and a pre-flight check pass. The system uses a modular pipeline: rule-assisted Naive Bayes intent classification, rule-based entity extraction, an explicit dialogue state with slot filling and corrections, BM25 retrieval over the guide, mock visit and device-check services, SQLite session persistence and three interfaces (REST API, web chat UI and CLI). On our Phase I evaluation, the system completes all five core scenarios (5 x 5 repeated runs, 100 % task success, 5.4 turns on average), passes all four negative/edge scenarios and 64 automated tests, reaches 0.848 intent accuracy (macro-F1 0.884) on 46 held-out utterances and Hit@1 = 1.0 on 16 retrieval queries, with median turn latency below 1 ms on a CPU. All data is synthetic; the assistant gives no medical advice.
+Patients often miss the start of a telehealth consultation because of device problems: a camera that is blocked by a permission setting, a microphone that is not selected, an outdated browser or a slow connection. We built a task-oriented conversational assistant that walks a patient or caregiver through a device-specific setup checklist, remembers which steps are already done across turns, troubleshoots problems using a (synthetic) sample troubleshooting guide with cited sources, raises a simulated support ticket when the guide does not help, and finally places the user in a simulated waiting room once all required steps and a pre-flight check pass. The system uses a modular pipeline: rule-assisted Naive Bayes intent classification, rule-based entity extraction, an explicit dialogue state with slot filling and corrections, BM25 retrieval over the guide, mock visit and device-check services, SQLite session persistence and three interfaces (REST API, web chat UI and CLI). On our Phase I evaluation, the system completes all five core scenarios (5 x 5 repeated runs, 100 % task success, 5.4 turns on average), passes all four negative/edge scenarios and 86 automated tests, reaches 0.848 intent accuracy (macro-F1 0.884) on 46 held-out utterances and Hit@1 = 1.0 on 16 retrieval queries, with median turn latency below 1 ms on a CPU. All data is synthetic; the assistant gives no medical advice.
 
 ## 1. Problem Definition
 
@@ -236,7 +236,7 @@ DialogueState                      (dialogue/state.py; saved as JSON in SQLite a
 - **Language/runtime:** Python 3.10.12; no ML libraries (classifier and BM25 implemented in ~250 lines).
 - **Libraries:** FastAPI 0.119.1, Starlette 0.48.0, Streamlit 1.65.0, Pydantic 2.x, Uvicorn 0.x, pytest 8.3.4, httpx 0.28.1 (versions pinned in `requirements.txt`).
 - **Model identifiers:** `NaiveBayesIntentClassifier(alpha=0.5)` trained on `data/intents.json` at start-up; `GuideRetriever(k1=1.5, b=0.75, min_score=1.0, step_boost=2.0)` over `data/troubleshooting_guide.json` (16 entries). The Streamlit front-end also supports an optional **LLM-enhanced (Gemini)** default mode (`gemini-2.5-flash` via `GeminiEnhancer`, grounded in the deterministic dialogue state and guide citations) with **Rule-based (offline)** as the secondary option and automatic fallback when `GEMINI_API_KEY` is unset.
-- **Size:** ~2,300 lines of Python across 7 sub-packages, 6 synthetic JSON data files, 70 tests.
+- **Size:** ~2,300 lines of Python across 7 sub-packages, 6 synthetic JSON data files, 86 tests.
 - **Run:** `python -m uvicorn telehealth_assistant.interface.api:app` (web UI at `http://127.0.0.1:8000`, Swagger at `/docs`) or `python -m telehealth_assistant --debug` (CLI).
 - **Safety:** inputs truncated to 500 characters (API rejects > 2,000 with 422), generic error handler returns a safe message, no secrets (`.env.example` only), all names, visits and URLs are fictional (`telehealth.example.invalid`).
 
@@ -750,10 +750,10 @@ Escalations: []
 
 ### 8.1 Test procedure
 
-`python -m pytest` runs 70 tests (8 files) in < 1 s. Scenario tests replay the scripted conversations and assert on state (slots, completed steps, outcome, corrections, escalations) and on reply content; unit tests cover each module (including mocked Gemini enhancement and fallback); API tests use FastAPI's `TestClient`.
+`python -m pytest` runs 86 tests (8 files) in < 1 s. Scenario tests replay the scripted conversations and assert on state (slots, completed steps, outcome, corrections, escalations) and on reply content; unit tests cover each module (including mocked Gemini enhancement and fallback); API tests use FastAPI's `TestClient`.
 
 ![pytest](screenshots/09_pytest_results.png)
-*Figure 12. Test run: 70 passed.*
+*Figure 12. Test run of the `assignment-1` code: 86 passed (`python -m pytest`, macOS, Python 3.13.5).*
 
 ### 8.2 Scenario tests (expected vs. actual)
 
@@ -833,7 +833,7 @@ Escalations: []
 
 ## 11. Responsible Use of AI Assistance (Disclosure)
 
-The group used an AI coding assistant (Devin, by Cognition AI) during Phase I to help scaffold the repository structure, draft code for the modules, generate synthetic data and test cases, render diagrams and draft this report. All AI-assisted output was reviewed, run and tested by the group; design decisions (architecture, dialogue-state design, validation rules, evaluation metrics) were discussed and accepted by the members, and each member is able to explain and modify the module assigned to them. No real patient data, credentials or confidential information was given to any AI tool. *(Groups should edit this paragraph so it accurately reflects how they used AI tools.)*
+The group used two AI coding assistants during Phase I. **Devin (Cognition AI)** helped scaffold the repository structure, draft module code, generate synthetic data and test cases, render diagrams and draft this report. **Claude (Anthropic), via Claude Code,** was used on 8-10 December 2026 to review the codebase (it found the urgent-message safety bug and several dialogue defects), to help implement and test the dialogue-manager fixes (urgent-phrase safety gate, speed re-test logging, OS-version reset, help re-prompt), to restyle the Streamlit app and fix its database crash on redeploy, and to revise the architecture section, diagrams, test counts and this disclosure to match the code. Every AI-assisted change was reviewed, run and tested by the member who committed it; design decisions (architecture, dialogue-state design, validation rules, evaluation metrics) were discussed and accepted by the group, and each member can explain and modify their own module. No real patient data, credentials or confidential information was given to any AI tool.
 
 ## 12. Contribution Matrix
 

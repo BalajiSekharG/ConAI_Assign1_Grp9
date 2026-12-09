@@ -45,7 +45,7 @@ telehealth_assistant/
 data/           synthetic JSON: setup_steps, visits, troubleshooting_guide, intents, eval/
 scripts/        run_scenarios.py (writes docs/transcripts), evaluate.py (writes docs/evaluation_results.json)
 streamlit_app.py  Streamlit chat UI (Gemini LLM default + rule-based option)                 (P Ramesh Yadav)
-tests/          pytest suite (70 tests)
+tests/          pytest suite (86 tests)
 docs/           report (MD/PDF), diagrams, screenshots, transcripts, evaluation results
 ```
 
@@ -98,7 +98,7 @@ curl -s -X POST localhost:8000/chat -H "Content-Type: application/json" -d '{"se
 ## Test and evaluate
 
 ```bash
-python -m pytest                 # 70 tests: NLU, retrieval, services, LLM enhancer, 5 use cases, edge cases, API, Streamlit UI
+python -m pytest                 # 86 tests: NLU, retrieval, services, LLM enhancer, 5 use cases, edge cases, API, Streamlit UI
 python scripts/run_scenarios.py  # regenerates docs/transcripts/UC1-UC5, EC1-EC4
 python scripts/evaluate.py       # intent acc/F1, retrieval Hit@k/MRR, task success, latency
 ```
