@@ -30,7 +30,7 @@ I can only help with setting up and joining your telehealth visit, so I can't an
 Which device will you use for the visit? Reply with one of: laptop/desktop (browser), iPhone/iPad, or Android phone/tablet.
 
 **User:** I have chest pain  
-<sub>intent=`out_of_scope` conf=1.0 actions=`['out_of_scope']`</sub>
+<sub>intent=`urgent_symptom` conf=1.0 actions=`['urgent']`</sub>
 
 **Assistant:**  
 If this is a medical emergency, call your local emergency number now. I can't give medical advice; I only help with telehealth setup.  

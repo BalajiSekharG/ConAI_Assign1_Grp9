@@ -21,9 +21,9 @@
 
 **Live Streamlit app:** [https://conv-ai-assign1-grp9.streamlit.app/](https://conv-ai-assign1-grp9.streamlit.app/)
 
-**Microsoft Stream demonstration:** `<MICROSOFT_STREAM_URL>`
+**Microsoft Stream demonstration:** [Group9_Video_CovAI_Assignment1.mp4](https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025ab05110_wilp_bits-pilani_ac_in/IQDEcBEuwquURIChTmUjELlYAWBrGlCgpBiBm0f-oHZQ_Gc?e=uLeaUz&isSPOFile=1&xsdata=MDV8MDJ8fDU0MzhlYTc0NmI3ZTRmNzk2MjBhMDhkZjU2NDk2NGQ0fGUyNGFjMDk0ZWZkODRhNmI5OGQ1YTEyOWIzMmE4YzlhfDB8MHw2MzkzMjQ1NDUzMzQxNDE0NTB8VW5rbm93bnxWR1ZoYlhOVFpXTjFjbWwwZVZObGNuWnBZMlY4ZXlKRFFTSTZJbFJsWVcxelgwRlVVRk5sY25acFkyVmZVMUJQVEU5R0lpd2lWaUk2SWpBdU1DNHdNREF3SWl3aVVDSTZJbGRwYmpNeUlpd2lRVTRpT2lKUGRHaGxjaUlzSWxkVUlqb3hNWDA9fDF8TDJOb1lYUnpMekU1T21FeFpUVXlNR1V6T1dJMVpqUTRORFk1T1dSaFlUSXdOREEzTmpjelptTXdRSFJvY21WaFpDNTJNaTl0WlhOellXZGxjeTh4TnprMk9EVTNOek15TnpVMHxjYzhiNGY5NTRhYTk0MWFkNjIwYTA4ZGY1NjQ5NjRkNHw1NTc0ZWQxYjlkMDQ0OWU3OGRkY2VkNzJlNTdkZmIyOQ%3D%3D&sdata=OXdRcFhxU0cvQ0JPNDdBeFVMK2c5bWovd012bjRNVG9RWjNXbnh6a25FND0%3D&ovuser=e24ac094-efd8-4a6b-98d5-a129b32a8c9a%2C2025ab05110%40wilp.bits-pilani.ac.in)
 
-**Date of submission:** 09-Dec-2026
+**Date of submission:** 10-Dec-2026
 
 </div>
 
@@ -394,7 +394,7 @@ The group used two AI coding assistants during Phase I. **Devin (Cognition AI)**
 
 - **GitHub repository:** [https://github.com/BalajiSekharG/ConAI_Assign1_Grp9](https://github.com/BalajiSekharG/ConAI_Assign1_Grp9) (Phase I tag: `assignment-1`)
 - **Live Streamlit app (Streamlit Community Cloud):** [https://conv-ai-assign1-grp9.streamlit.app/](https://conv-ai-assign1-grp9.streamlit.app/)
-- **Microsoft Stream video (12-20 min):** `<MICROSOFT_STREAM_URL>`
+- **Microsoft Stream video (12-20 min):** [Group9_Video_CovAI_Assignment1.mp4](https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025ab05110_wilp_bits-pilani_ac_in/IQDEcBEuwquURIChTmUjELlYAWBrGlCgpBiBm0f-oHZQ_Gc?e=uLeaUz&isSPOFile=1&xsdata=MDV8MDJ8fDU0MzhlYTc0NmI3ZTRmNzk2MjBhMDhkZjU2NDk2NGQ0fGUyNGFjMDk0ZWZkODRhNmI5OGQ1YTEyOWIzMmE4YzlhfDB8MHw2MzkzMjQ1NDUzMzQxNDE0NTB8VW5rbm93bnxWR1ZoYlhOVFpXTjFjbWwwZVZObGNuWnBZMlY4ZXlKRFFTSTZJbFJsWVcxelgwRlVVRk5sY25acFkyVmZVMUJQVEU5R0lpd2lWaUk2SWpBdU1DNHdNREF3SWl3aVVDSTZJbGRwYmpNeUlpd2lRVTRpT2lKUGRHaGxjaUlzSWxkVUlqb3hNWDA9fDF8TDJOb1lYUnpMekU1T21FeFpUVXlNR1V6T1dJMVpqUTRORFk1T1dSaFlUSXdOREEzTmpjelptTXdRSFJvY21WaFpDNTJNaTl0WlhOellXZGxjeTh4TnprMk9EVTNOek15TnpVMHxjYzhiNGY5NTRhYTk0MWFkNjIwYTA4ZGY1NjQ5NjRkNHw1NTc0ZWQxYjlkMDQ0OWU3OGRkY2VkNzJlNTdkZmIyOQ%3D%3D&sdata=OXdRcFhxU0cvQ0JPNDdBeFVMK2c5bWovd012bjRNVG9RWjNXbnh6a25FND0%3D&ovuser=e24ac094-efd8-4a6b-98d5-a129b32a8c9a%2C2025ab05110%40wilp.bits-pilani.ac.in)
 - **Reproduce:** `pip install -r requirements.txt && python -m pytest && python scripts/evaluate.py`
 
 ## 14. References
